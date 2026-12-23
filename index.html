@@ -590,7 +590,7 @@ const TIPOS=[['Harina e ingredientes','harina ingrediente ingredientes huevo hue
 function otras(x,frase,hay,sin,nombres){
   const dice=(...a)=>a.some(w=>x.p.includes(w)),nums=x.p.filter(w=>!['un','una','uno'].includes(w)).map(valor).filter(v=>v!==undefined);
   const l=S.ventas.filter(v=>v.j===sel),g=J().gastos;
-  if(/ (quien|quienes|a quien|a quienes)( me| nos)? deben? | deudores | (los|las) que (nos |me )?deben |/.test(frase)){
+  if(/ (quien|quienes|a quien|a quienes)( me| nos)? deben? | deudores | (los|las) que (nos |me )?deben /.test(frase)){
     const t={};hasta().filter(v=>saldo(v)>0).forEach(v=>t[v.cli]=r((t[v.cli]||0)+saldo(v)));const e=Object.entries(t);
     tab='Fiados';render();decir(e.length?'Deben: '+e.map(([n,d])=>n+', '+dinero(d)).join('; ')+'. En total '+dinero(sum(e,a=>a[1]))+'.':'Nadie debe.');return true}
   if(/ le toca /.test(frase)){
