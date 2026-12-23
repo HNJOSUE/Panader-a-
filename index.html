@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playfair+Display:ital,wght@0,800;1,700&display=swap">
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playfair+Display:ital,wght@0,800;1,700&family=Dancing+Script:wght@700&display=swap">
 <title>Control de venta de pan</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#8a4310">
@@ -66,13 +66,44 @@ h1{background:linear-gradient(100deg,#f7dc8a 20%,#fff8dc 40%,#d9a62e 60%,#f7dc8a
 #inicio{background:radial-gradient(circle at 50% 15%,#8a4f1c,#3b1c06 55%,#0d3a1f)}
 #inicio::before{content:"✦　·　✧　·　✦　·　✧　·　✦";position:absolute;top:18px;left:0;right:0;text-align:center;color:#f7dc8a;font-size:1.3rem;animation:titila 2s ease-in-out infinite alternate}@keyframes titila{to{opacity:.3}}
 .menu{border:3px solid #e9c25a;box-shadow:0 0 0 8px #3b1c06,0 0 0 10px #e9c25a,0 20px 50px #0008;width:min(86vw,380px)}
-.carpeta{display:flex;gap:6px;align-items:stretch}.carpeta .g2{flex:1;text-align:left;font-size:1.1rem}.bor{background:#c62f4b;color:#fff;font-size:1rem!important;max-width:110px}</style></head><body>
+.carpeta{display:flex;gap:6px;align-items:stretch}.carpeta .g2{flex:1;text-align:left;font-size:1.1rem}.bor{background:#c62f4b;color:#fff;font-size:1rem!important;max-width:110px}</style><style>
+#intro{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle,#fff3dc,#e7a56f);animation:irse .6s 2.4s forwards}
+#intro img{width:min(94vw,80vh);filter:drop-shadow(0 18px 28px #0005);animation:entra .9s cubic-bezier(.2,1.5,.4,1) both,flota 1.6s .9s ease-in-out infinite}
+#intro span{position:absolute;top:-50px;font-size:2rem;animation:cae 2.4s linear both}
+@keyframes entra{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+@keyframes flota{50%{transform:translateY(-12px)}}
+@keyframes cae{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes irse{to{opacity:0;transform:scale(1.15);visibility:hidden}}
+@keyframes sube{from{opacity:0;transform:translateY(24px)}}
+.menu button{position:relative;overflow:hidden}
+.menu button:active{transform:scale(.94) translateY(3px);filter:brightness(1.12)}
+.menu>*{animation:sube .45s ease-out backwards}
+.menu>:nth-child(2){animation-delay:.08s}.menu>:nth-child(3){animation-delay:.16s}.menu>:nth-child(n+4){animation-delay:.24s}
+.onda{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff9;pointer-events:none;animation:onda .55s ease-out forwards}
+@keyframes onda{to{transform:scale(18);opacity:0}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}.menu>*,.onda{animation:none}.onda{display:none}}
+</style>
+<style>
+h1,.menu h2,#intro b{font-family:'Dancing Script',cursive!important;font-weight:700}
+h1{font-size:1.9rem}
+.menu h2{font-size:2.3rem!important;line-height:1.1;color:var(--g)}
+.menu .logo{width:72%;margin:auto;filter:drop-shadow(0 10px 14px #0006)}
+.adorno{color:#c99a2e;letter-spacing:4px}
+#intro{flex-direction:column;gap:22px}
+#intro img{width:min(90vw,62vh)}
+#intro b{font-size:clamp(2.4rem,12vw,3.8rem);color:#5a2806;text-align:center;line-height:1.1;text-shadow:0 2px 0 #fff8,0 6px 14px #0003;animation:sube .8s .5s ease-out backwards}
+#intro small{display:block;font-size:1.3rem}
+#intro::before,#intro::after{content:"✦";position:absolute;font-size:2.4rem;color:#fff;text-shadow:0 0 14px #ffd35a;animation:brilla 1.1s ease-in-out infinite alternate}
+#intro::before{top:9%;left:10%}#intro::after{bottom:11%;right:10%;animation-delay:.5s}
+@keyframes brilla{from{opacity:.2;transform:scale(.6)}to{transform:scale(1.3) rotate(30deg)}}
+</style>
+</head><body>
 <div class="banderas" aria-hidden="true"></div>
 <main>
 <div id="inicio" role="dialog" aria-label="Inicio"></div>
 <header>
 <svg class="logo" width="96" height="62" viewBox="0 0 96 62" role="img" aria-label="Hogaza y pan de coco"><path d="M4 50C2 22 20 10 34 10s32 12 30 40q-30 8-60 0z" fill="#e3a24a" stroke="#fff3df" stroke-width="3"/><path d="m18 24 8 12m6-18 8 14m8-10 6 12" stroke="#8a4310" stroke-width="4" stroke-linecap="round"/><ellipse cx="74" cy="45" rx="20" ry="14" fill="#f2bd63" stroke="#fff3df" stroke-width="3"/><path d="m64 40 3 3m7-7 2 4m8 0-3 3m-9 6h4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
-<div style="flex:1"><h1>Panadería · Control de ventas</h1><button id="casa">🏠 Inicio</button><p class="lema">Pan calientito, recién horneado</p><select id="jsel" aria-label="Actividad"></select></div></header>
+<div style="flex:1"><h1>Panadería Rivera</h1><button id="casa">🏠 Inicio</button><p class="lema">Pan calientito, recién horneado</p><select id="jsel" aria-label="Actividad"></select></div></header>
 <div class="k" id="cards"></div><nav id="nav"></nav><section id="view"></section>
 <footer class="pie">🍞 🥖 🌿 🥯 🍩<b>¡Gracias por su compra!</b></footer>
 </main><div class="pasto" style="transform:scaleY(-1)"></div><div id="msg" role="status"></div>
@@ -110,7 +141,7 @@ const items=()=>S.piezas.filter(p=>!p.off&&+D.q[p.id]>0).map(p=>{const pr=D.pr[p
 const totD=()=>sum(items(),i=>r(i.cant*i.precio));
 const lista=v=>v.items.map(i=>`${q(i.cant)} ${i.u} ${esc(i.n)}${i.mod?' <span class="tag">precio modificado</span>':''}`).join('<br>');
 function tabla(l){return `<div class="tw"><table class="t"><tr><th>Cliente</th><th>Pedido</th><th>Total</th><th>Pagó</th><th>Debe</th><th>Estado</th></tr>${l.map(v=>{const id=esc(v.id),k='o:'+v.id,pend=!ok(v),d=saldo(v),a=r(total(v)-d),b=(t,c='')=>`<button ${c} data-a="cobrar" data-id="${id}">${t}</button> `;
-const tel=String(v.tel||'').replace(/\D/g,''),txt=`🍞 *Panadería*\nCliente: ${v.cli}\n${v.items.map(i=>`• ${q(i.cant)} ${i.u} ${i.n}: ${L(i.cant*i.precio)}`).join('\n')}\n*Total: ${L(total(v))}*\n${d>0?'Debe: '+L(d):'Pagado ✅'}\n¡Gracias por su compra!`;
+const tel=String(v.tel||'').replace(/\D/g,''),txt=`🍞 *Panadería Rivera*\nCliente: ${v.cli}\n${v.items.map(i=>`• ${q(i.cant)} ${i.u} ${i.n}: ${L(i.cant*i.precio)}`).join('\n')}\n*Total: ${L(total(v))}*\n${d>0?'Debe: '+L(d):'Pagado ✅'}\n¡Gracias por su compra!`;
 const wa=`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${tel.length===8?'504'+tel:tel}?text=${encodeURIComponent(txt)}">📲 Enviar recibo</a>`;
 return `<tr><td data-l="Cliente"><b>${esc(v.cli)}</b><br><small>${esc(v.tel)} ${esc(v.nota)}</small><br>${v.s==null?botonesS('asignar',v.id):`<span class="soc s${v.s}">${esc(so()[v.s])}</span>`}</td><td data-l="Pedido">${lista(v)}</td><td data-l="Total"><b>${L(total(v))}</b></td><td data-l="Pagó">${L(a)}</td><td data-l="Debe"><b class="${d>0?'x':''}">${L(d)}</b></td><td data-l="Estado"><span class="tag">${pend?(a>0?'Por entregar, con abono':'Por entregar'):d>0?(a>0?'Entregado, pagó una parte':'Fiado'):'Entregado y pagado'}</span><br>${wa}<br>
 ${abierta()&&d>0?`<button class="b-pag" data-a="cobrar" data-m="todo" data-id="${id}">✅ Pagado</button> <button class="b-par" data-a="cobrar" data-m="parte" data-id="${id}">🪙 Pagó una parte</button> `:''}${abierta()&&pend?`<button class="b-fia" data-a="fiar" data-id="${id}">📝 Fiado</button> <button class="x" data-a="anular" data-id="${id}">Borrar</button>`:''}
@@ -178,7 +209,7 @@ return `<div class="c"><h2>Ajuste masivo</h2><div class="f"><label>Categoría<se
 ${S.piezas.filter(p=>!p.off).map(p=>`<div class="c" data-pz="${esc(p.id)}"><div class="f">${inp('Pan','data-e="n"',p.n)}${inp('Categoría','data-e="cat"',p.cat)}${inp('Precio (L)','data-e="p"',p.p,'number')}<label>Cobro<select data-e="u">${opts([['u','Por unidad'],['bolsa','Por bolsa'],['doc','Por docena']],p.u)}</select></label><button class="x" data-a="off" data-id="${esc(p.id)}">Quitar</button></div><details><summary>Historial de precios (${p.hist.length})</summary>${p.hist.map(h=>`<div class="r"><span>${esc(h.f.replace('T',' '))}</span><span>${L(h.de)} a ${L(h.a)}</span></div>`).join('')}</details></div>`).join('')}<button data-a="pieza">Agregar pan</button>`},
 Jornada(){const j=J();
 return `<div class="c"><h2>${esc(j.n)}</h2><div class="f">${inp('Nombre','data-j="n"',j.n)}${inp('Fecha de reparto','data-j="ini"',j.ini,'date')}</div><small>Reparto: ${fl(j.ini)}. Creada el ${fl(j.creada||j.ini)}. Todo se guarda solo.</small></div>
-<div class="c"><h2>🤝 Juntar los dos celulares</h2><p>1. La otra persona toca “Exportar respaldo” y le manda el archivo por WhatsApp.<br>2. Usted lo elige aquí. Se suma a lo suyo sin borrar nada.</p><label>Unir datos del otro celular<input type="file" id="unir" accept=".json,application/json"></label></div>
+<div class="c"><h2>📊 Exportar a Excel</h2><p>Clientes, pedidos, pagos, panes y gastos de todas las actividades.</p><button class="p" data-xls>⬇️ Descargar Excel</button></div>
 <div class="c"><h2>Respaldo maestro</h2><div class="f"><button class="p" data-a="json">Exportar respaldo maestro (JSON)</button><label>Importar respaldo<input type="file" id="file" accept=".json,application/json"></label></div></div>`}};
 function cards(){const j=J(),vs=S.ventas.filter(v=>v.j===sel&&ok(v)),pg=S.pagos.filter(p=>p.j===sel),it=vs.flatMap(v=>v.items),tv=sum(vs,total),g=sum(j.gastos,x=>x.m);
 $('#jsel').innerHTML=opts(S.jornadas.map(x=>[x.id,fl(x.ini)+' · '+x.n]),sel);
@@ -262,7 +293,7 @@ if(S.clave&&await cifrar(v('c0'))!==S.clave)return msg('Contraseña incorrecta.'
 if(a==='guardar'){if(v('c1').length<4)return msg('Use 4 caracteres o más.');if(v('c1')!==v('c2'))return msg('Las contraseñas no coinciden.');S.clave=await cifrar(v('c1'));save();msg('Contraseña guardada.')}
 abierto=true;inicio('lista')}
 function inicio(m){$('#inicio').dataset.m=m||'';const h=$('#inicio'),hechas=S.jornadas.filter(usada);h.hidden=false;
-h.innerHTML='<div class="menu"><div class="pan">🍞</div><h2>Mi Panadería</h2>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='lista'?(hechas.slice().reverse().map(j=>`<div class="carpeta"><button class="g2" data-h="abrir" data-id="${esc(j.id)}">📁 ${fl(j.ini)}<small>${esc(j.n)} · creada el ${fl(j.creada||j.ini)}<br>Deben ${L(sum(S.ventas.filter(v=>v.j===j.id),saldo))}</small></button><button class="bor" data-h="borrar" data-id="${esc(j.id)}" aria-label="Borrar ${esc(j.n)}">🗑️</button></div>`).join('')||'<p>Todavía no hay actividades.</p>')+'<button data-h="cambiar">🔒 Cambiar contraseña</button><button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
+h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería Rivera</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='lista'?(hechas.slice().reverse().map(j=>`<div class="carpeta"><button class="g2" data-h="abrir" data-id="${esc(j.id)}">📁 ${fl(j.ini)}<small>${esc(j.n)} · creada el ${fl(j.creada||j.ini)}<br>Deben ${L(sum(S.ventas.filter(v=>v.j===j.id),saldo))}</small></button><button class="bor" data-h="borrar" data-id="${esc(j.id)}" aria-label="Borrar ${esc(j.n)}">🗑️</button></div>`).join('')||'<p>Todavía no hay actividades.</p>')+'<button data-h="cambiar">🔒 Cambiar contraseña</button><button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
 document.addEventListener('click',e=>{if(e.target.closest('#casa'))return inicio();const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;
 if(a==='abrir')return abrir(b.dataset.id);
 if(a==='borrar'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Borrar? Toque otra vez';return}borrarAct(b.dataset.id);return inicio('lista')}if(a==='lista'&&b.textContent.includes('Continuar')&&!abierto)return pantallaClave();
@@ -357,5 +388,45 @@ function unirCambios(b,l,r){
     if(pintar&&!escribiendo&&$('#inicio').dataset.m!=='clave'){pintar=false;$('#inicio').hidden?render():inicio($('#inicio').dataset.m)}
   },2000);
 })();
+</script>
+<div id="intro" aria-hidden="true"><img src="icono-512.png" alt=""><b>Panadería Rivera<small>✦ Pan calientito, recién horneado ✦</small></b></div>
+<script>
+const intro=document.getElementById('intro');
+['🍞','🥐','🥖','🍩','🥯','🌾','🍞','🥐'].forEach((e,i)=>{const x=document.createElement('span');x.textContent=e;x.style.left=(i*12+3)+'%';x.style.animationDelay=(i%4)*.2+'s';intro.appendChild(x)});
+intro.onclick=()=>intro.remove();setTimeout(()=>intro.remove(),3100);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.menu button');if(!b)return;const r=b.getBoundingClientRect(),o=document.createElement('i');o.className='onda';o.style.left=e.clientX-r.left+'px';o.style.top=e.clientY-r.top+'px';b.appendChild(o);setTimeout(()=>o.remove(),600)});
+</script>
+<script>
+/* ===== EXPORTAR A EXCEL ===== */
+async function excel(){
+  if(!window.ExcelJS)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';t.onload=ok;t.onerror=()=>{t.remove();no()};document.head.appendChild(t)});
+  const wb=new ExcelJS.Workbook(),act=id=>S.jornadas.find(j=>j.id===id)?.n||'',dia=f=>f?String(f).slice(0,10).split('-').reverse().join('/'):'';
+  const pag=v=>sum(S.pagos.filter(p=>p.v===v.id),p=>p.m),debe=v=>r(total(v)-pag(v));
+  // columnas: [título, ancho, tipo] ; tipo L = dinero, S = dinero que se suma
+  function hoja(nombre,cols,filas){
+    const h=wb.addWorksheet(nombre,{views:[{state:'frozen',ySplit:3}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    const borde={style:'thin',color:{argb:'FFE8CFA5'}},marco={top:borde,left:borde,bottom:borde,right:borde},fondo=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+    h.mergeCells(1,1,1,cols.length);const t=h.getCell(1,1);t.value='Panadería Rivera · '+nombre;t.font={bold:true,size:16,color:{argb:'FF8A4310'}};t.alignment={horizontal:'center'};
+    h.getCell(2,1).value='Descargado el '+dia(hoy());
+    cols.forEach((c,i)=>{h.getColumn(i+1).width=c[1];const x=h.getCell(3,i+1);x.value=c[0];x.font={bold:true,color:{argb:'FFFFFFFF'}};x.fill=fondo('FF8A4310');x.border=marco;x.alignment={vertical:'middle',horizontal:'center',wrapText:true}});
+    filas.forEach((f,n)=>f.forEach((v,i)=>{const x=h.getCell(n+4,i+1);x.value=v;x.border=marco;x.alignment={vertical:'top',wrapText:true};if(n%2)x.fill=fondo('FFFFF3DF');if(cols[i][2])x.numFmt='"L "#,##0.00'}));
+    if(filas.length&&cols.some(c=>c[2]==='S')){const u=filas.length+4;cols.forEach((c,i)=>{const x=h.getCell(u,i+1),col=h.getColumn(i+1).letter;x.font={bold:true};x.fill=fondo('FFF6C35B');x.border=marco;if(c[2]==='S'){x.value={formula:`SUM(${col}4:${col}${u-1})`,result:sum(filas,f=>f[i])};x.numFmt='"L "#,##0.00'}else if(!i)x.value='TOTAL'})}
+    if(filas.length)h.autoFilter={from:{row:3,column:1},to:{row:filas.length+3,column:cols.length}};
+  }
+  const cli=new Map();
+  S.ventas.forEach(v=>{const k=v.cli.trim().toLowerCase(),c=cli.get(k)||{n:v.cli,tel:'',p:{},t:0,a:0,d:0,e:0};c.tel=v.tel||c.tel;v.items.forEach(i=>c.p[i.n]=(c.p[i.n]||0)+i.cant);c.t=r(c.t+total(v));c.a=r(c.a+pag(v));if(ok(v))c.d=r(c.d+debe(v));else c.e=r(c.e+debe(v));cli.set(k,c)});
+  hoja('Por cliente',[['Cliente',26],['Teléfono',14],['Lo que pidió',46],['Total pedido',15,'S'],['Pagado',15,'S'],['Debe (entregado)',17,'S'],['Por cobrar al entregar',18,'S']],
+    [...cli.values()].sort((a,b)=>a.n.localeCompare(b.n)).map(c=>[c.n,c.tel,Object.entries(c.p).map(([n,x])=>q(x)+' '+n).join(', '),c.t,c.a,c.d,c.e]));
+  hoja('Pedidos',[['Actividad',14],['Fecha',12],['Cliente',24],['Pan',20],['Cantidad',10],['Unidad',9],['Precio',12,'L'],['Subtotal',14,'S'],['Entrega',13],['Nota',30]],
+    S.ventas.flatMap(v=>v.items.map(i=>[act(v.j),dia(v.f),v.cli,i.n,i.cant,i.u,i.precio,r(i.cant*i.precio),ok(v)?'Entregado':'Por entregar',v.nota||''])));
+  const panes=new Map();
+  S.ventas.forEach(v=>v.items.forEach(i=>{const k=v.j+'|'+i.n+'|'+i.u,p=panes.get(k)||[act(v.j),i.n,i.u,0,0];p[3]+=i.cant;p[4]=r(p[4]+i.cant*i.precio);panes.set(k,p)}));
+  hoja('Panes',[['Actividad',16],['Pan',24],['Unidad',10],['Cantidad pedida',17],['Valor',16,'S']],[...panes.values()]);
+  hoja('Pagos',[['Actividad',16],['Fecha',12],['Cliente',26],['Forma de pago',18],['Monto',15,'S']],S.pagos.map(p=>[act(p.j),dia(p.f),S.ventas.find(v=>v.id===p.v)?.cli||'',p.met||'',p.m]));
+  hoja('Gastos',[['Actividad',16],['Detalle',34],['Tipo',12],['Monto',15,'S']],S.jornadas.flatMap(j=>[...(j.gastos||[]).map(g=>[j.n,g.n,'Gasto',g.m]),...(j.fijos||[]).filter(g=>g.m>0).map(g=>[j.n,g.n,'Fijo',g.m])]));
+  const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),l=document.createElement('a');
+  l.href=url;l.download='Panaderia-Rivera-'+hoy()+'.xlsx';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-xls]'))return;msg('Preparando el Excel…');excel().then(()=>msg('Excel descargado.')).catch(()=>msg('No se pudo crear el Excel. Revise su internet.'))});
 </script>
 </body></html>
