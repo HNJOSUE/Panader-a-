@@ -494,7 +494,7 @@ function decir(t){
   const s=window.speechSynthesis;if(!s)return;
   s.cancel();callar();
   const u=new SpeechSynthesisUtterance(t),v=s.getVoices().filter(x=>/^es/i.test(x.lang));
-  u.lang='es-US';u.rate=1.25;const voz=v.find(x=>/es[-_](HN|US|MX)/i.test(x.lang))||v[0];if(voz){u.voice=voz;u.lang=voz.lang}
+  u.lang='es-US';u.rate=1.35;const voz=v.find(x=>/es[-_](HN|US|MX)/i.test(x.lang))||v[0];if(voz){u.voice=voz;u.lang=voz.lang}
   const turno=++vz.turno;vz.hablando=true;
   const fin=()=>{if(turno!==vz.turno||!vz.hablando)return;vz.hablando=false;reposo();burbuja(vz.oido,t);setTimeout(escuchar,250)};
   u.onend=u.onerror=fin;setTimeout(fin,2500+t.length*95);s.speak(u);
@@ -511,7 +511,11 @@ function productos(x){
   const prods=S.piezas.filter(p=>!p.off).map(p=>({p,w:p.n.split(/\s+/).map(son)})).sort((a,b)=>b.w.length-a.w.length);
   const hay=[],sin=[];
   for(let i=0;i<x.k.length;i++){
-    const m=prods.find(z=>z.w.every((w,j)=>x.k[i+j]===w));if(!m)continue;
+    let m=prods.find(z=>z.w.every((w,j)=>x.k[i+j]===w));
+    if(!m){const antes=valor(x.p[i-1])!==undefined||x.p[i-1]==='de';
+      const corto={koko:'coco',blanko:'blanco'}[x.k[i]];
+      const p=corto&&x.p[i-2]!=='pan'?prods.find(z=>z.w.at(-1)===x.k[i]&&z.w[0]==='pan'):antes&&x.k[i].length>=5?prods.find(z=>z.w.length===1&&distancia(z.w[0],x.k[i])===1):null;
+      if(p)m={p:p.p,w:[x.k[i]]};else continue}
     let j=i-1,doc=false,media=false,n;
     while(j>=0&&['de','docena','docenas','bolsa','bolsas','media','y','pan','panes'].includes(x.p[j])){
       if(/^docena/.test(x.p[j]))doc=true;if(x.p[j]==='media')media=true;j--}
@@ -532,14 +536,16 @@ function quitarSocia(x){
     let a=i-1;if(x.p[a-1]==='es')a--;if(x.p[a-1]==='cliente'||x.p[a-1]==='clienta'){a--;if(['el','la'].includes(x.p[a-1]))a--}
     cortar(x,a,i-a+1);return s}
 }
-const NO_NOMBRE=new Set('a al para de del el la los cliente clienta es se llama nombre que y un una encargo encargos pedido quiere pide pidio lleva encarga necesita son agrega agregar agregale agregue anade anota anotar anotale anotalo pon ponle haz hace hazme haga hagame nuevo favor por socia mas con nota encargalo guardalo guarda guardar luego despues ahora tambien porfa agregua quiero quisiera hacer puedes podria me ayudas ayudame otro crear anadir vamos voy media docena docenas bolsa bolsas si no'.split(' '));
+const NO_NOMBRE=new Set('a al para de del el la los cliente clienta es se llama nombre que y un una encargo encargos pedido quiere pide pidio lleva encarga necesita son agrega agregar agregale agregue anade anota anotar anotale anotalo pon ponle haz hace hazme haga hagame nuevo favor por socia mas con nota encargalo guardalo guarda guardar luego despues ahora tambien porfa ponga pongame apunta apuntame apuntale mete metele registra registrame echale dele deme dame oiga mire bueno ok okey este pues entonces ah eh se le lo otra orden senor senora agregame quiero quisiera hacer puedes podria me ayudas ayudame otro crear anadir vamos voy media docena docenas bolsa bolsas si no'.split(' '));
 function nombreNuevo(x,soloMarcado){
   const esProd=i=>S.piezas.some(p=>!p.off&&p.n.split(/\s+/).map(son).every((w,j)=>x.k[i+j]===w));
   const corre=i=>{const c=[];for(;i<x.p.length&&c.length<4;i++){if(NO_NOMBRE.has(x.p[i])||valor(x.p[i])!==undefined||esProd(i))break;c.push(x.orig[i])}return c.join(' ')};
   for(let i=0;i<x.p.length;i++){if(!['encargo','pedido','para','a','cliente','clienta','nombre'].includes(x.p[i]))continue;
     let j=i+1;while(['a','para','de','el','la','es','se','llama','cliente','clienta','nombre','que','al'].includes(x.p[j]))j++;
     const c=corre(j);if(c)return mayus(c)}
-  return soloMarcado?'':mayus(corre(0));
+  if(soloMarcado)return '';
+  let i=0;while(i<x.p.length&&NO_NOMBRE.has(x.p[i]))i++;
+  return mayus(corre(i));
 }
 const mayus=s=>s.replace(/(^|\s)\S/g,c=>c.toUpperCase());
 /* clientes ya anotados que se mencionan en la frase */
@@ -665,7 +671,17 @@ function editarPorVoz(v,hay,modo){
   const e=cambiarPedido(v,c);if(e)return decir(e);
   vz.ultimo={id:v.id,t:Date.now()};vz.deshacer=()=>{v.items=antes;v.mod=modAntes;save();return 'Dejé el encargo de '+v.cli+' como estaba.'};
   tab='Ventas';render();
-  decir('Sí, ya cambié el encargo de '+v.cli+'. Ahora lleva '+lista2(v.items.map(decir1))+'. Son '+dinero(total(v))+'.'+(ok(v)&&saldo(v)>0?' Debe '+dinero(saldo(v))+'.':''));
+  const dicho='Listo. '+v.cli+' lleva '+lista2(v.items.map(decir1))+'. Son '+dinero(total(v))+'.'+(ok(v)&&saldo(v)>0?' Debe '+dinero(saldo(v))+'.':'');
+  if(modo==='sumar')algoMas(v,dicho+' ');else decir(dicho);
+}
+function algoMas(v,antes){
+  const fin=()=>decir('Muy bien. Siguiente.');
+  const sumar=y=>{const z=partir(y.orig.join(' ')),socia=quitarSocia(z),{hay,sin}=productos(z);
+    if(socia!==undefined||mencionados(z).some(n=>plano(n)!==plano(v.cli))||nombreNuevo(z)||z.p.some(w=>['encargo','pedido','quita','quitale','cobra','busca','gasto','precio','salieron','sobraron','quedaron'].includes(w)))return false;
+    if(sin.length&&!hay.length){algoMas(v,'¿Cuántos? ');return true}
+    if(!hay.length)return false;editarPorVoz(v,hay,'sumar');return true};
+  vz.espera={extra:true,libre:sumar,no:fin,si:y=>{if(!sumar(y))preguntar('¿Qué le agrego?',null,sumar)}};
+  decir(antes+'¿Agrego algo más a '+v.cli+'?');
 }
 function guardarBorradorVoz(){
   if(!D.cli)return decir('¿A nombre de quién?');
@@ -674,7 +690,7 @@ function guardarBorradorVoz(){
   if(D.s===undefined)return preguntar('¿De quién es el cliente, de '+so().join(' o de ')+'?',null,x=>{const s=so().map(son).findIndex(n=>x.k.includes(n));if(s<0)return false;D.s=s;guardarBorradorVoz();return true});
   const n=D.cli,det=lista2(items().map(decir1)),t=totD();
   acc.pedido({});const nueva=S.ventas.at(-1);vz.ultimo={id:nueva.id,t:Date.now()};vz.deshacer=()=>{acc.anular({id:nueva.id});vz.ultimo=null;return 'Borré el encargo de '+nueva.cli+'.'};render();guardaBorrador();vz.cliente=n;
-  decir('Listo. '+n+': '+det+'. '+dinero(t)+'.');
+  algoMas(nueva,'Listo. '+n+': '+det+'. '+dinero(t)+'. ');
 }
 function preguntar(t,si,libre){vz.espera={si,libre};decir(t)}
 
@@ -693,8 +709,15 @@ function guiado(antes=''){
   if(!items().length)return preguntar(antes+'¿Qué panes quiere '+D.cli+'?',null,anota);
   guardarBorradorVoz();
 }
+/* junta las muchas formas de pedir un encargo (y lo que el dictado confunde) */
+function normaliza(t){return t
+  .replace(/\ben ?car(go|gó|gue|ge|guo|gar|ga|game|gale|gó)(?![a-záéíóúñ])/gi,'encargo')
+  .replace(/\bpedi?d?o(?![a-záéíóúñ])/gi,m=>/^pedido|^pedio/i.test(m)?'pedido':m)
+  .replace(/\b(un|otro|nuevo|una|otra) (cargo|orden|apunte)(?![a-záéíóúñ])/gi,'un encargo')
+  .replace(/\b(agr[eé]g\w*|agregu\w*|an[oó]t\w*|ap[uú]nt\w*|p[oó]n(?:ga|gan|me|le|game|gale|er)?|reg[ií]str\w*|m[eé]t\w*|haz|hace|h[aá]g\w+|cre[ae]\w*|tom[ae]\w*)(?: me| le)? (?:un |una |el |otro |otra |nuevo )*(?:nuevo )?(encargo|pedido|orden)(?![a-záéíóúñ])/gi,'un encargo');
+}
 function orden(texto){
-  texto=texto.replace(/\b(un|otro|nuevo) cargo\b/gi,'$1 encargo');
+  texto=normaliza(texto);
   const x=partir(texto),dice=(...a)=>a.some(w=>x.p.includes(w)),frase=' '+x.p.join(' ')+' ';
   if(!x.p.length)return decir('Dígame, ¿en qué puedo ayudarle?');
   if(!vz.espera&&/^ (no|no gracias|nada|nada mas|eso es todo|gracias|muchas gracias) $/.test(frase)){apagar();return decir('Con gusto. Toque el micrófono cuando me necesite.')}
@@ -704,8 +727,8 @@ function orden(texto){
   if(llamar){S.asistente=mayus(x.orig[x.p.indexOf(llamar[1])]);save();return decir('Sí, ahora me llamo '+S.asistente+'.')}
   const esp=vz.espera;
   if(esp){
-    if(dice('no','cancela','cancelar')){vz.espera=null;if(esp.no){return esp.no()}return decir('Está bien, no hago nada.')}
-    if(esp.si&&dice('si','confirma','confirmar','confirmo','dale','correcto','claro','hazlo')){vz.espera=null;return esp.si()}
+    if(dice('no','cancela','cancelar')||(esp.extra&&/ (nada mas|eso es todo|ya no|asi esta) /.test(frase))){vz.espera=null;if(esp.no){return esp.no()}return decir('Está bien, no hago nada.')}
+    if(esp.si&&dice('si','confirma','confirmar','confirmo','dale','correcto','claro','hazlo')){vz.espera=null;return esp.si(x)}
     if(esp.libre){vz.espera=null;if(esp.libre(x))return}
     vz.espera=null;
   }
@@ -745,7 +768,7 @@ function orden(texto){
   if((cobra||fiado)&&!nuevo)return conocido(n=>cobro(n,x,fiado));
   if(busca&&!hay.length)return conocido(ficha);
 
-  if(!nuevo&&(quitar||poner||agregar)&&(hay.length||sin.length)){
+  if(!nuevo&&(quitar||poner||agregar)&&(hay.length||sin.length)&&!(agregar&&!nombres.length&&nombreNuevo(x,true))){
     if(sin.length)return decir('¿Cuántos? Falta la cantidad de '+lista2(sin)+'.');
     const enBorrador=D.cli&&items().length&&(!nombres.length||nombres.some(n=>plano(n)===plano(D.cli)));
     if(enBorrador){for(const [p,n] of hay)D.q[p.id]=quitar?Math.max(0,r((+D.q[p.id]||0)-n)):poner?n:r((+D.q[p.id]||0)+n);
@@ -791,7 +814,7 @@ function oir(texto){
   const t=i>=0?w.slice(i+1).join(' '):texto;
   const partes=t.split(/(?:\by\s+)?(?:\b(?:agrega|agregua|agrégame|anota|anótame|haz)\s+)?\botro\s+(?:encargo|pedido|cargo)\b|\bsiguiente\b/i).map(a=>a.trim()).filter(a=>a.length>2);
   if(partes.length<2)return orden(t);
-  const dichos=[];for(const [n,a] of partes.entries()){orden('un encargo '+a.replace(/^(un )?(encargo|pedido) /i,''));dichos.push(vz.dicho);if(vz.espera){if(n<partes.length-1)dichos.push('Los demás dígamelos después.');break}}
+  const dichos=[];for(const [n,a] of partes.entries()){orden('un encargo '+a.replace(/^(un )?(encargo|pedido) /i,''));const extra=vz.espera?.extra;dichos.push(extra&&n<partes.length-1?vz.dicho.replace(/¿Agrego algo más.*$/,''):vz.dicho);if(extra&&n<partes.length-1)vz.espera=null;if(vz.espera&&!extra){if(n<partes.length-1)dichos.push('Los demás dígamelos después.');break}}
   if(dichos.length>1)decir(dichos.join(' '));
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
