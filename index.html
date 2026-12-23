@@ -97,6 +97,15 @@ h1{font-size:1.9rem}
 #intro::before{top:9%;left:10%}#intro::after{bottom:11%;right:10%;animation-delay:.5s}
 @keyframes brilla{from{opacity:.2;transform:scale(.6)}to{transform:scale(1.3) rotate(30deg)}}
 </style>
+<style>
+.carpeta{display:flex;gap:8px;margin:10px 0}.carpeta[hidden]{display:none}
+.menu .carpeta .sec{flex:1;display:block;text-align:left;margin:0;padding:12px 14px;border-radius:16px;border:1px solid #e8cfa5;border-left:7px solid #f6b72b;background:#fff8e8;color:#3d1f06}
+.sec strong,.sec small,.sec em{display:block}.sec strong{font-size:1.05rem}.sec small{font-size:.8rem;opacity:.8}
+.sec em{font-style:normal;font-size:.85rem;margin-top:4px}.sec em.debe{color:#b3203a}.sec em.bien{color:#2e7d32}
+.menu .carpeta .bor,.menu .carpeta .res{width:64px;flex:none;margin:0;padding:4px;border-radius:16px;font-size:.8rem!important}
+.menu .carpeta .res{width:96px;background:#2e7d32;color:#fff}
+#bus{width:100%;box-sizing:border-box;border-radius:999px;padding:12px 18px}
+</style>
 </head><body>
 <div class="banderas" aria-hidden="true"></div>
 <main>
@@ -292,11 +301,25 @@ async function revisarClave(a){const v=id=>$('#'+id)?.value??'';
 if(S.clave&&await cifrar(v('c0'))!==S.clave)return msg('Contraseña incorrecta.');
 if(a==='guardar'){if(v('c1').length<4)return msg('Use 4 caracteres o más.');if(v('c1')!==v('c2'))return msg('Las contraseñas no coinciden.');S.clave=await cifrar(v('c1'));save();msg('Contraseña guardada.')}
 abierto=true;inicio('lista')}
+const DIAS=30*864e5;let busca='';
+const plano=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const corta=f=>String(f).slice(0,10).split('-').reverse().join('/');
+function limpiaPapelera(){const n=(S.papelera||[]).length;if(!n)return;S.papelera=S.papelera.filter(x=>Date.now()-x.t<DIAS);if(S.papelera.length!==n)save()}
+function listaHTML(hechas){limpiaPapelera();
+const filas=hechas.slice().reverse().map(j=>{const vs=S.ventas.filter(v=>v.j===j.id),d=sum(vs,saldo),buscar=plano([j.n,fl(j.ini),corta(j.ini),fl(j.creada||j.ini),corta(j.creada||j.ini),...vs.map(v=>v.cli)].join(' '));
+return `<div class="carpeta" data-b="${esc(buscar)}" ${buscar.includes(plano(busca))?'':'hidden'}><button class="sec" data-h="abrir" data-id="${esc(j.id)}"><strong>📁 ${fl(j.ini)}</strong><small>${esc(j.n)} · creada el ${corta(j.creada||j.ini)}</small><em class="${d>0?'debe':'bien'}">${d>0?'Deben '+L(d):'Sin deudas'}</em></button><button class="bor" data-h="borrar" data-id="${esc(j.id)}" aria-label="Borrar ${esc(j.n)}">🗑️</button></div>`}).join('');
+return (filas?`<input type="search" id="bus" placeholder="🔍 Buscar por fecha, número o cliente" value="${esc(busca)}">`+filas:'<p>Todavía no hay actividades.</p>')+`<button data-h="papelera">♻️ Papelera (${(S.papelera||[]).length})</button>`}
+function papeleraHTML(){limpiaPapelera();const p=(S.papelera||[]).slice().sort((a,b)=>b.t-a.t);
+return '<p>Lo borrado se guarda 30 días.</p>'+(p.map(x=>`<div class="carpeta"><div class="sec"><strong>${fl(x.j.ini)}</strong><small>${esc(x.j.n)} · quedan ${Math.ceil((x.t+DIAS-Date.now())/864e5)} días</small></div><button class="res" data-h="restaurar" data-id="${esc(x.id)}">↩️ Recuperar</button></div>`).join('')||'<p>La papelera está vacía.</p>')+'<button data-h="lista">Volver</button>'}
+function restaurar(id){const x=(S.papelera||[]).find(p=>p.id===id);if(!x)return;const vuelve=new Set([id,...x.ventas.map(v=>v.id)]);
+S.borrados=(S.borrados||[]).filter(i=>!vuelve.has(i));S.jornadas=S.jornadas.filter(j=>j.id!==id);S.jornadas.push(x.j);S.ventas.push(...x.ventas);S.pagos.push(...x.pagos);S.papelera=S.papelera.filter(p=>p!==x);save();msg('Recuperada.')}
+document.addEventListener('input',e=>{if(e.target.id!=='bus')return;busca=e.target.value;document.querySelectorAll('#inicio [data-b]').forEach(c=>c.hidden=!c.dataset.b.includes(plano(busca)))});
 function inicio(m){$('#inicio').dataset.m=m||'';const h=$('#inicio'),hechas=S.jornadas.filter(usada);h.hidden=false;
-h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería Rivera</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='lista'?(hechas.slice().reverse().map(j=>`<div class="carpeta"><button class="g2" data-h="abrir" data-id="${esc(j.id)}">📁 ${fl(j.ini)}<small>${esc(j.n)} · creada el ${fl(j.creada||j.ini)}<br>Deben ${L(sum(S.ventas.filter(v=>v.j===j.id),saldo))}</small></button><button class="bor" data-h="borrar" data-id="${esc(j.id)}" aria-label="Borrar ${esc(j.n)}">🗑️</button></div>`).join('')||'<p>Todavía no hay actividades.</p>')+'<button data-h="cambiar">🔒 Cambiar contraseña</button><button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
+h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería Rivera</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='papelera'?papeleraHTML():m==='lista'?listaHTML(hechas)+'<button data-h="cambiar">🔒 Cambiar contraseña</button><button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
 document.addEventListener('click',e=>{if(e.target.closest('#casa'))return inicio();const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;
 if(a==='abrir')return abrir(b.dataset.id);
-if(a==='borrar'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Borrar? Toque otra vez';return}borrarAct(b.dataset.id);return inicio('lista')}if(a==='lista'&&b.textContent.includes('Continuar')&&!abierto)return pantallaClave();
+if(a==='restaurar'){restaurar(b.dataset.id);return inicio('lista')}
+if(a==='borrar'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Borrar?';return}borrarAct(b.dataset.id);return inicio('lista')}if(a==='lista'&&b.textContent.includes('Continuar')&&!abierto)return pantallaClave();
 if(a==='cambiar')return pantallaClave(true);
 if(a==='entrar'||a==='guardar')return revisarClave(a);
 if(a!=='empezar')return inicio(a);
@@ -304,6 +327,7 @@ const f=$('#fr').value||hoy();let j=S.jornadas.at(-1);if(usada(j)){j=nuevaJ(f,'x
 j.n='Actividad '+(1+Math.max(0,...S.jornadas.filter(x=>x!==j&&usada(x)).map(x=>+x.n.split(' ')[1]||0)));j.ini=f;j.creada=hoy();save();abrir(j.id)});
 ['input','click','change'].forEach(t=>document.addEventListener(t,()=>{if($('#inicio').hidden)guardaBorrador()}));
 function borrarAct(id){const fuera=S.ventas.filter(v=>v.j===id).map(v=>v.id);(S.borrados||=[]).push(id,...fuera);
+const jj=S.jornadas.find(j=>j.id===id);if(jj)(S.papelera||=[]).push({id,t:Date.now(),j:jj,ventas:S.ventas.filter(v=>v.j===id),pagos:S.pagos.filter(p=>fuera.includes(p.v))});
 S.ventas=S.ventas.filter(v=>v.j!==id);S.pagos=S.pagos.filter(p=>!fuera.includes(p.v));S.jornadas=S.jornadas.filter(j=>j.id!==id);
 if(!S.jornadas.length)S.jornadas.push(nuevaJ(hoy(),'Actividad 1'));S.pagos.forEach(p=>{if(p.j===id)p.j=S.ventas.find(v=>v.id===p.v)?.j});if(sel===id)sel=S.jornadas.at(-1).id;save()}
 const anularBase=acc.anular;acc.anular=d=>{const x=anularBase(d);if(!S.ventas.some(v=>v.id===d.id)){(S.borrados||=[]).push(d.id);save()}return x};
@@ -400,7 +424,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.menu butt
 /* ===== EXPORTAR A EXCEL ===== */
 async function excel(){
   if(!window.ExcelJS)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';t.onload=ok;t.onerror=()=>{t.remove();no()};document.head.appendChild(t)});
-  const wb=new ExcelJS.Workbook(),act=id=>S.jornadas.find(j=>j.id===id)?.n||'',dia=f=>f?String(f).slice(0,10).split('-').reverse().join('/'):'';
+  const wb=new ExcelJS.Workbook(),act=id=>{const j=S.jornadas.find(j=>j.id===id);return j?`Creada ${dia(j.creada||j.ini)} · ${j.n} (reparto ${dia(j.ini)})`:''},dia=f=>f?String(f).slice(0,10).split('-').reverse().join('/'):'';
   const pag=v=>sum(S.pagos.filter(p=>p.v===v.id),p=>p.m),debe=v=>r(total(v)-pag(v));
   // columnas: [título, ancho, tipo] ; tipo L = dinero, S = dinero que se suma
   function hoja(nombre,cols,filas){
@@ -409,24 +433,120 @@ async function excel(){
     h.mergeCells(1,1,1,cols.length);const t=h.getCell(1,1);t.value='Panadería Rivera · '+nombre;t.font={bold:true,size:16,color:{argb:'FF8A4310'}};t.alignment={horizontal:'center'};
     h.getCell(2,1).value='Descargado el '+dia(hoy());
     cols.forEach((c,i)=>{h.getColumn(i+1).width=c[1];const x=h.getCell(3,i+1);x.value=c[0];x.font={bold:true,color:{argb:'FFFFFFFF'}};x.fill=fondo('FF8A4310');x.border=marco;x.alignment={vertical:'middle',horizontal:'center',wrapText:true}});
-    filas.forEach((f,n)=>f.forEach((v,i)=>{const x=h.getCell(n+4,i+1);x.value=v;x.border=marco;x.alignment={vertical:'top',wrapText:true};if(n%2)x.fill=fondo('FFFFF3DF');if(cols[i][2])x.numFmt='"L "#,##0.00'}));
-    if(filas.length&&cols.some(c=>c[2]==='S')){const u=filas.length+4;cols.forEach((c,i)=>{const x=h.getCell(u,i+1),col=h.getColumn(i+1).letter;x.font={bold:true};x.fill=fondo('FFF6C35B');x.border=marco;if(c[2]==='S'){x.value={formula:`SUM(${col}4:${col}${u-1})`,result:sum(filas,f=>f[i])};x.numFmt='"L "#,##0.00'}else if(!i)x.value='TOTAL'})}
+    filas.forEach((f,n)=>f.forEach((v,i)=>{const x=h.getCell(n+4,i+1);x.value=v;x.border=marco;x.alignment={vertical:'top',wrapText:true};if(n%2)x.fill=fondo('FFFFF3DF');if(cols[i][2]==='L'||cols[i][2]==='S')x.numFmt='"L "#,##0.00'}));
+    if(filas.length&&cols.some(c=>c[2]==='S'||c[2]==='N')){const u=filas.length+4;cols.forEach((c,i)=>{const x=h.getCell(u,i+1),col=h.getColumn(i+1).letter;x.font={bold:true};x.fill=fondo('FFF6C35B');x.border=marco;if(c[2]==='S'||c[2]==='N'){x.value={formula:`SUM(${col}4:${col}${u-1})`,result:sum(filas,f=>f[i])};if(c[2]==='S')x.numFmt='"L "#,##0.00'}else if(!i)x.value='TOTAL'})}
     if(filas.length)h.autoFilter={from:{row:3,column:1},to:{row:filas.length+3,column:cols.length}};
   }
+  const sn=so(),socia=v=>v.s==null?'Sin asignar':sn[v.s],orden2=v=>v.s??9;
+  const acts=S.jornadas.filter(j=>S.ventas.some(v=>v.j===j.id)||(j.gastos||[]).length);
+  const gastosDe=j=>[...(j.gastos||[]),...(j.fijos||[]).filter(g=>g.m>0)];
+  const G=sum(S.jornadas,j=>sum(gastosDe(j),g=>g.m)),V=sum(S.ventas,total),C=sum(S.ventas,pag);
+  hoja('Resumen',[['Concepto',34],['Monto',18,'L']],[['Total de pedidos',V],['Cobrado',C],['Falta por cobrar',r(V-C)],['Gastos',G],['Queda (pedidos − gastos)',r(V-G)]]);
+  const nombres=[...new Set(S.ventas.flatMap(v=>v.items.map(i=>i.n)))];
   const cli=new Map();
-  S.ventas.forEach(v=>{const k=v.cli.trim().toLowerCase(),c=cli.get(k)||{n:v.cli,tel:'',p:{},t:0,a:0,d:0,e:0};c.tel=v.tel||c.tel;v.items.forEach(i=>c.p[i.n]=(c.p[i.n]||0)+i.cant);c.t=r(c.t+total(v));c.a=r(c.a+pag(v));if(ok(v))c.d=r(c.d+debe(v));else c.e=r(c.e+debe(v));cli.set(k,c)});
-  hoja('Por cliente',[['Cliente',26],['Teléfono',14],['Lo que pidió',46],['Total pedido',15,'S'],['Pagado',15,'S'],['Debe (entregado)',17,'S'],['Por cobrar al entregar',18,'S']],
-    [...cli.values()].sort((a,b)=>a.n.localeCompare(b.n)).map(c=>[c.n,c.tel,Object.entries(c.p).map(([n,x])=>q(x)+' '+n).join(', '),c.t,c.a,c.d,c.e]));
-  hoja('Pedidos',[['Actividad',14],['Fecha',12],['Cliente',24],['Pan',20],['Cantidad',10],['Unidad',9],['Precio',12,'L'],['Subtotal',14,'S'],['Entrega',13],['Nota',30]],
-    S.ventas.flatMap(v=>v.items.map(i=>[act(v.j),dia(v.f),v.cli,i.n,i.cant,i.u,i.precio,r(i.cant*i.precio),ok(v)?'Entregado':'Por entregar',v.nota||''])));
+  S.ventas.forEach(v=>{const k=orden2(v)+'|'+v.cli.trim().toLowerCase(),c=cli.get(k)||{s:socia(v),o:orden2(v),n:v.cli.trim(),p:{},t:0,a:0};v.items.forEach(i=>c.p[i.n]=(c.p[i.n]||0)+i.cant);c.t=r(c.t+total(v));c.a=r(c.a+pag(v));cli.set(k,c)});
+  hoja('Clientes',[['Cliente de',14],['Cliente',24],...nombres.map(n=>[n,13,'N']),['Total panes',13,'N'],['Total',14,'S'],['Pagado',14,'S'],['Debe',14,'S']],
+    [...cli.values()].sort((a,b)=>a.o-b.o||a.n.localeCompare(b.n)).map(c=>[c.s,c.n,...nombres.map(n=>c.p[n]||0),sum(nombres,n=>c.p[n]||0),c.t,c.a,r(c.t-c.a)]));
+  // mismo cálculo que la pantalla Reparto: solo pedidos entregados
+  const rep=acts.flatMap(j=>{const l=S.ventas.filter(v=>v.j===j.id&&ok(v)),g=sum(j.gastos||[],x=>x.m),tv=sum(l.filter(v=>v.s!=null),total);
+    return sn.map((n,i)=>{const x=l.filter(v=>v.s===i),vend=sum(x,total),d=sum(x,debe),gs=r((S.rep==='venta')&&tv?g*vend/tv:g/2);return [act(j.id),n,x.length,vend,gs,r(vend-gs),r(vend-d),d]})});
+  hoja('Reparto',[['Actividad',44],['Persona',14],['Pedidos',10,'N'],['Vendió',14,'S'],['Parte de gastos',16,'S'],['Le toca',14,'S'],['Ya cobrado',14,'S'],['Por cobrar',14,'S']],rep);
   const panes=new Map();
-  S.ventas.forEach(v=>v.items.forEach(i=>{const k=v.j+'|'+i.n+'|'+i.u,p=panes.get(k)||[act(v.j),i.n,i.u,0,0];p[3]+=i.cant;p[4]=r(p[4]+i.cant*i.precio);panes.set(k,p)}));
-  hoja('Panes',[['Actividad',16],['Pan',24],['Unidad',10],['Cantidad pedida',17],['Valor',16,'S']],[...panes.values()]);
-  hoja('Pagos',[['Actividad',16],['Fecha',12],['Cliente',26],['Forma de pago',18],['Monto',15,'S']],S.pagos.map(p=>[act(p.j),dia(p.f),S.ventas.find(v=>v.id===p.v)?.cli||'',p.met||'',p.m]));
-  hoja('Gastos',[['Actividad',16],['Detalle',34],['Tipo',12],['Monto',15,'S']],S.jornadas.flatMap(j=>[...(j.gastos||[]).map(g=>[j.n,g.n,'Gasto',g.m]),...(j.fijos||[]).filter(g=>g.m>0).map(g=>[j.n,g.n,'Fijo',g.m])]));
+  S.ventas.forEach(v=>v.items.forEach(i=>{const k=i.n+'|'+i.u,p=panes.get(k)||[i.n,i.u,0,0];p[2]+=i.cant;p[3]=r(p[3]+i.cant*i.precio);panes.set(k,p)}));
+  hoja('Panes',[['Pan',24],['Unidad',10],['Cantidad total',16,'N'],['Valor',16,'S']],[...panes.values()]);
+  hoja('Pedidos',[['Actividad',44],['Cliente de',14],['Cliente',24],['Pan',20],['Cantidad',10],['Unidad',9],['Precio',12,'L'],['Subtotal',14,'S'],['Entrega',13],['Nota',30]],
+    [...S.ventas].sort((a,b)=>orden2(a)-orden2(b)||a.cli.localeCompare(b.cli)).flatMap(v=>v.items.map(i=>[act(v.j),socia(v),v.cli,i.n,i.cant,i.u,i.precio,r(i.cant*i.precio),ok(v)?'Entregado':'Por entregar',v.nota||''])));
+  hoja('Pagos',[['Actividad',44],['Fecha',12],['Cliente',26],['Forma de pago',18],['Monto',15,'S']],S.pagos.map(p=>[act(p.j),dia(p.f),S.ventas.find(v=>v.id===p.v)?.cli||'',p.met||'',p.m]));
+  hoja('Gastos',[['Actividad',44],['Detalle',34],['Tipo',12],['Monto',15,'S']],S.jornadas.flatMap(j=>[...(j.gastos||[]).map(g=>[act(j.id),g.n,'Gasto',g.m]),...(j.fijos||[]).filter(g=>g.m>0).map(g=>[act(j.id),g.n,'Fijo',g.m])]));
   const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),l=document.createElement('a');
-  l.href=url;l.download='Panaderia-Rivera-'+hoy()+'.xlsx';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  l.href=url;l.download='Panaderia-Rivera-'+hoy()+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+'.xlsx';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-xls]'))return;msg('Preparando el Excel…');excel().then(()=>msg('Excel descargado.')).catch(()=>msg('No se pudo crear el Excel. Revise su internet.'))});
+</script>
+<button id="voz" type="button" aria-label="Dictar">🎤</button>
+<style>#voz{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;width:64px;height:64px;border-radius:50%;padding:0;font-size:1.8rem;background:#8a4310;border:3px solid #f6b72b;box-shadow:0 6px 16px #0006}
+#voz.oye{background:#c62f4b;animation:late .8s ease-in-out infinite alternate}@keyframes late{to{transform:scale(1.15)}}</style>
+<script>
+/* ===== ÓRDENES POR VOZ ===== */
+const NUM={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintiuna:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100};
+const raiz=w=>{w=plano(w).replace(/s$/,'');return w==='pane'?'pan':w};
+let pendiente=null;
+function cobro(t,todo){
+  const hay=w=>todo.includes(' '+w+' '),toks=new Set(t);
+  const abiertos=S.ventas.filter(v=>v.j===sel&&saldo(v)>0);
+  let l=abiertos.filter(v=>todo.includes(' '+v.cli.trim().split(/\s+/).map(raiz).join(' ')+' '));
+  if(!l.length)l=abiertos.filter(v=>toks.has(raiz(v.cli.trim().split(/\s+/)[0])));
+  if(!l.length)return msg('No encontré a ese cliente con deuda en esta actividad.');
+  if(l.length>1)return msg('Hay varios pedidos con ese nombre. Toque el botón en la lista.');
+  const v=l[0],d=saldo(v),o=cj('o:'+v.id);tab='Ventas';
+  if(hay('fiado')&&!hay('pago')){
+    if(ok(v))return msg(v.cli+' ya está como fiado: debe '+L(d));
+    pendiente=()=>acc.fiar({id:v.id});cobrar=null;render();return msg(v.cli+' queda fiado por '+L(d)+'. Diga “confirmar”.')}
+  const nums=(todo.match(/ (con )?\d+(\.\d+)?(?= )/g)||[]).map(x=>({con:x.includes('con'),n:parseFloat(x.replace('con',''))}));
+  const da=nums.find(x=>x.con)?.n,abono=nums.find(x=>!x.con)?.n;
+  cobrar=v.id;o.met=hay('transferencia')?'Transferencia':'Efectivo';o.con=da===undefined?'':String(da);
+  const parte=abono!==undefined?Math.min(abono,d):da!==undefined&&da<d?da:d;
+  modo=parte<d?'parte':'todo';o.abono=parte<d?String(parte):'';
+  pendiente=()=>acc.pagar({id:v.id});render();
+  msg(v.cli+': paga '+L(parte)+(da>parte&&o.met==='Efectivo'?', vuelto '+L(r(da-parte)):'')+'. Diga “confirmar”.');
+}
+function orden(texto){
+  const orig=texto.replace(/[,.;:!?¿¡]/g,' ').split(/\s+/).filter(Boolean),t=orig.map(raiz),todo=' '+t.join(' ')+' ';
+  const sn=S.socias||so();let socia;
+  for(let i=1;i<t.length;i++){const k=sn.findIndex(n=>raiz(n)===t[i]);if(k>=0&&t[i-1]==='de'){socia=k;const d=t[i-2]==='cliente'?2:1;t.splice(i-d,d+1);orig.splice(i-d,d+1);break}}
+  const prods=S.piezas.filter(p=>!p.off).map(p=>({p,w:p.n.split(/\s+/).map(raiz)})).sort((a,b)=>b.w.length-a.w.length);
+  const en=i=>prods.find(x=>x.w.every((w,k)=>t[i+k]===w));
+  const num=i=>/^\d+$/.test(t[i])?+t[i]:NUM[plano(orig[i]||'')];
+  const pedidos=[],sin=[];let n=null,media=false;
+  for(let i=0;i<t.length;i++){
+    const x=en(i);
+    if(x){if(n===null)sin.push(x.p.n);else pedidos.push([x.p,n]);n=null;i+=x.w.length-1;continue}
+    const v=num(i);
+    if(v!==undefined){n=v;if(t[i+1]==='y'&&num(i+2)<10&&v>=30){n+=num(i+2);i+=2}}
+    else if(t[i]==='media'){media=true}
+    else if(t[i]==='docena'){if(media){n=6;media=false}else n=(n??1)*12;const y=prods.find(z=>z.w.every((w,k)=>t[i+2+k]===w));if(y&&y.p.u==='doc')n/=12}
+  }
+  if(!pedidos.length&&!sin.length){
+    const limpio=' '+t.join(' ')+' ';
+    if(/ (confirmar|confirma|guardar|guarda|guardalo) /.test(limpio)){
+      if($('#inicio').hidden&&pendiente){const f=pendiente;pendiente=null;f();render();return}
+      if($('#inicio').hidden&&items().length){acc.pedido({});render();return}
+      return msg('No hay nada por confirmar.')}
+    if(/ (pago|paga|abono|abona|cobra|cobrar|cobrale|fiado) /.test(limpio)&&!/ (ir|ver) /.test(limpio)){
+      if(!$('#inicio').hidden)return msg('Primero abra una actividad.');
+      return cobro(t,' '+orig.map((w,i)=>num(i)!==undefined&&!['un','una','uno'].includes(plano(w))?num(i):t[i]).join(' ')+' ')}
+    const dice=(...a)=>a.some(w=>todo.includes(' '+w+' '));
+    if(dice('excel','exportar','exporta','descargar')){excel().then(()=>msg('Excel descargado.')).catch(()=>msg('No se pudo crear el Excel.'));return msg('Preparando el Excel…')}
+    if(dice('inicio','menu'))return inicio();
+    if(dice('crear','nueva actividad'))return inicio('crear');
+    if(dice('continuar','actividade','carpeta','papelera'))return abierto?inicio(dice('papelera')?'papelera':'lista'):pantallaClave();
+    const tabs={venta:'Ventas',encargo:'Ventas',fiado:'Fiados',todo:'Todo',bandeja:'Bandejas',gasto:'Gastos',precio:'Precios',respaldo:'Jornada',reparto:'Reparto'};
+    const k=Object.keys(tabs).find(w=>dice(w));
+    if(k&&$('#inicio').hidden){tab=tabs[k];render();return msg('Listo.')}
+    return msg(k?'Primero abra una actividad.':'No entendí: “'+texto+'”');
+  }
+  if(!$('#inicio').hidden)return msg('Primero abra una actividad y vuelva a dictar.');
+  let cli=[];const marca=t.findIndex((w,i)=>['para','cliente','nombre'].includes(w)||(i&&w==='de'&&['encargo','pedido'].includes(t[i-1])));
+  let i=marca<0?0:marca+1;
+  while(['de','el','la','es','se','llama','don','dona'].includes(t[i])&&!['don','dona'].includes(t[i]))i++;
+  for(;i<t.length&&cli.length<4;i++){if(en(i)||num(i)!==undefined||['quiere','pide','pidio','lleva','encarga','necesita','son','y','que','media','agrega','agregar','anota','anotar','pon','encargo','pedido','nota'].includes(t[i]))break;cli.push(orig[i])}
+  const nombre=cli.join(' ').replace(/(^|\s)\S/g,c=>c.toUpperCase());
+  if(nombre&&plano(nombre)!==plano(D.cli)){D=draft();D.cli=nombre}
+  pedidos.forEach(([p,c])=>D.q[p.id]=c);pendiente=null;if(socia!==undefined)D.s=socia;
+  tab='Ventas';render();guardaBorrador();
+  msg(sin.length?'Falta la cantidad de: '+sin.join(', '):(D.cli?'':'Falta el nombre. ')+'Revise y diga “guardar”.');
+}
+(function(){
+  const boton=document.getElementById('voz'),R=window.SpeechRecognition||window.webkitSpeechRecognition;let r;
+  boton.onclick=()=>{
+    if(!R)return msg('Este navegador no permite dictar. Use Chrome.');
+    if(r)return r.stop();
+    r=new R();r.lang='es-HN';boton.classList.add('oye');msg('Le escucho…');
+    r.onresult=e=>orden(e.results[0][0].transcript);
+    r.onerror=e=>msg(e.error==='not-allowed'?'Permita el micrófono para dictar.':e.error==='network'?'Para dictar se necesita internet.':'No le escuché. Intente otra vez.');
+    r.onend=()=>{r=null;boton.classList.remove('oye')};
+    r.start();
+  };
+})();
 </script>
 </body></html>
