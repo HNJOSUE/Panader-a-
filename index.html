@@ -250,11 +250,22 @@ S.jornadas.forEach((j,i)=>{if(/^Jornada /.test(j.n))j.n='Actividad '+(i+1);j.cer
 const usada=j=>j.creada||j.gastos.length||S.ventas.some(v=>v.j===j.id);
 function guardaBorrador(){try{localStorage.setItem(BOR,JSON.stringify({sel,D}))}catch(e){}}
 function abrir(id){sel=id;pay={};D=draft();try{const b=JSON.parse(localStorage.getItem(BOR));if(b&&b.sel===id)D=b.D}catch(e){}tab='Ventas';$('#inicio').hidden=true;render();scrollTo(0,0)}
-function inicio(m){const h=$('#inicio'),hechas=S.jornadas.filter(usada);h.hidden=false;
-h.innerHTML='<div class="menu"><div class="pan">🍞</div><h2>Mi Panadería</h2>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='lista'?(hechas.slice().reverse().map(j=>`<div class="carpeta"><button class="g2" data-h="abrir" data-id="${esc(j.id)}">📁 ${fl(j.ini)}<small>${esc(j.n)} · creada el ${fl(j.creada||j.ini)}<br>Deben ${L(sum(S.ventas.filter(v=>v.j===j.id),saldo))}</small></button><button class="bor" data-h="borrar" data-id="${esc(j.id)}" aria-label="Borrar ${esc(j.n)}">🗑️</button></div>`).join('')||'<p>Todavía no hay actividades.</p>')+'<button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
+let abierto=false;
+function pantallaClave(cambiar){const h=$('#inicio'),nueva=!S.clave,campo=(id,t)=>`<label>${t}<input type="password" id="${id}" autocomplete="off"></label>`;h.hidden=false;h.dataset.m='clave';
+h.innerHTML='<div class="menu"><div class="pan">🔒</div><h2>'+(nueva?'Cree su contraseña':cambiar?'Cambiar contraseña':'Contraseña')+'</h2>'+(nueva?campo('c1','Contraseña nueva')+campo('c2','Repítala')+'<button class="g1" data-h="guardar">Guardar</button>':cambiar?campo('c0','Contraseña actual')+campo('c1','Contraseña nueva')+campo('c2','Repítala')+'<button class="g1" data-h="guardar">Guardar</button>':campo('c0','Escriba la contraseña')+'<button class="g1" data-h="entrar">Entrar</button><button data-h="cambiar">Cambiar contraseña</button>')+'<button data-h="">Volver</button></div>'}
+async function cifrar(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function revisarClave(a){const v=id=>$('#'+id)?.value??'';
+if(S.clave&&await cifrar(v('c0'))!==S.clave)return msg('Contraseña incorrecta.');
+if(a==='guardar'){if(v('c1').length<4)return msg('Use 4 caracteres o más.');if(v('c1')!==v('c2'))return msg('Las contraseñas no coinciden.');S.clave=await cifrar(v('c1'));save();msg('Contraseña guardada.')}
+abierto=true;inicio('lista')}
+function inicio(m){$('#inicio').dataset.m=m||'';const h=$('#inicio'),hechas=S.jornadas.filter(usada);h.hidden=false;
+h.innerHTML='<div class="menu"><div class="pan">🍞</div><h2>Mi Panadería</h2>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='lista'?(hechas.slice().reverse().map(j=>`<div class="carpeta"><button class="g2" data-h="abrir" data-id="${esc(j.id)}">📁 ${fl(j.ini)}<small>${esc(j.n)} · creada el ${fl(j.creada||j.ini)}<br>Deben ${L(sum(S.ventas.filter(v=>v.j===j.id),saldo))}</small></button><button class="bor" data-h="borrar" data-id="${esc(j.id)}" aria-label="Borrar ${esc(j.n)}">🗑️</button></div>`).join('')||'<p>Todavía no hay actividades.</p>')+'<button data-h="cambiar">🔒 Cambiar contraseña</button><button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
 document.addEventListener('click',e=>{if(e.target.closest('#casa'))return inicio();const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;
 if(a==='abrir')return abrir(b.dataset.id);
-if(a==='borrar'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Borrar? Toque otra vez';return}borrarAct(b.dataset.id);return inicio('lista')}if(a!=='empezar')return inicio(a);
+if(a==='borrar'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Borrar? Toque otra vez';return}borrarAct(b.dataset.id);return inicio('lista')}if(a==='lista'&&b.textContent.includes('Continuar')&&!abierto)return pantallaClave();
+if(a==='cambiar')return pantallaClave(true);
+if(a==='entrar'||a==='guardar')return revisarClave(a);
+if(a!=='empezar')return inicio(a);
 const f=$('#fr').value||hoy();let j=S.jornadas.at(-1);if(usada(j)){j=nuevaJ(f,'x');S.jornadas.push(j)}
 j.n='Actividad '+(1+Math.max(0,...S.jornadas.filter(x=>x!==j&&usada(x)).map(x=>+x.n.split(' ')[1]||0)));j.ini=f;j.creada=hoy();save();abrir(j.id)});
 ['input','click','change'].forEach(t=>document.addEventListener(t,()=>{if($('#inicio').hidden)guardaBorrador()}));
@@ -300,12 +311,12 @@ function unirCambios(b,l,r){
 }
 (function(){
   if(typeof firebase==='undefined'||CONFIG.apiKey==='PEGUE_AQUI'||bloq)return;
+  // El código para sincronizar viene en el enlace privado (#codigo), sin preguntar.
+  const delEnlace=decodeURIComponent(location.hash.slice(1)).replace(/[.#$\[\]\/]/g,'');
+  addEventListener('hashchange',()=>location.reload());
   let cod=localStorage.getItem('pan_codigo');
-  if(!cod){
-    cod=(prompt('Código secreto compartido (mínimo 12 letras o números, el mismo en los dos celulares):')||'').trim().replace(/[.#$\[\]\/]/g,'');
-    if(cod.length<12)return msg('Sin código: no se sincroniza. Cierre y abra de nuevo.');
-    localStorage.setItem('pan_codigo',cod);
-  }
+  if(delEnlace.length>=12&&delEnlace!==cod){cod=delEnlace;localStorage.setItem('pan_codigo',cod);localStorage.removeItem('pan_base')}
+  if(!cod)return msg('Para sincronizar, abra una vez su enlace privado.');
   firebase.initializeApp(CONFIG);
   const ref=firebase.database().ref('pan/'+cod);
   let B=null,listo=false,subiendo=false,pintar=false;
@@ -340,7 +351,7 @@ function unirCambios(b,l,r){
   setInterval(()=>{
     subir();
     const escribiendo=/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName);
-    if(pintar&&!escribiendo){pintar=false;$('#inicio').hidden?render():inicio()}
+    if(pintar&&!escribiendo&&$('#inicio').dataset.m!=='clave'){pintar=false;$('#inicio').hidden?render():inicio($('#inicio').dataset.m)}
   },2000);
 })();
 </script>
