@@ -152,13 +152,9 @@ const totD=()=>sum(items(),i=>r(i.cant*i.precio));
 const lista=v=>v.items.map(i=>`${q(i.cant)} ${i.u} ${esc(i.n)}${i.mod?' <span class="tag">precio modificado</span>':''}`).join('<br>');
 const EMO={sem:'🥯',tor:'🫓',ros:'🍩',coc:'🥥',que:'🧀',mar:'🍰',bla:'🥖'};
 function nombrePan(i){const c=i.cant>1,n=i.n;if(i.u==='bolsa')return(c?'bolsas de ':'bolsa de ')+n;if(i.u==='doc')return(c?'docenas de ':'docena de ')+n;return c?n.replace(/^Pan /,'Panes ').replace(/^Marquesote$/,'Marquesotes'):n.replace(/as$/,'a')}
-function recibo(v){const g={};v.items.forEach(i=>{const x=g[i.pid+i.u]??={pid:i.pid,n:i.n,u:i.u,cant:0,t:0};x.cant=r(x.cant+i.cant);x.t=r(x.t+r(i.cant*i.precio))});
-const linea='━━━━━━━━━━━━━━━',d=saldo(v),a=r(total(v)-d),navidad=hoy().slice(5,7)==='12';
-return ['✨🥖 *RECIBO DE SU PEDIDO* 🥖✨',linea,'👤 *Cliente:* '+v.cli,'📅 *Fecha:* '+fl(v.f),linea,'🛒 *Su pedido:*','',
-...Object.values(g).flatMap(i=>[(EMO[i.pid]||'🍞')+' *'+q(i.cant)+' '+nombrePan(i)+'*','        ➜ '+L(i.t),'']),
-linea,'💰 *TOTAL A PAGAR: '+L(total(v))+'*',linea,
-...(d<=0?['✅ *PAGADO* ¡Muchas gracias!']:a>0?['💵 Ya pagó: '+L(a),'🔴 *Le falta: '+L(d)+'*']:['🕒 *Pendiente de pago: '+L(d)+'*']),
-'','🙏 _¡Gracias por su compra!_',navidad?'🎄 _¡Feliz Navidad!_ 🎁':'🌟 _¡Que tenga un bonito día!_ 🌷'].join('\n')}
+function recibo(v){const g={};v.items.forEach(i=>{const x=g[i.pid+i.u]??={n:i.n,u:i.u,cant:0,t:0};x.cant=r(x.cant+i.cant);x.t=r(x.t+r(i.cant*i.precio))});
+const L0=n=>L(n).replace(/\.00$/,'');
+return ['*RECIBO*',v.cli+' - '+corta(v.f),'',...Object.values(g).map(i=>q(i.cant)+' '+nombrePan(i)+': '+L0(i.t)),'','*TOTAL: '+L0(total(v))+'*'].join('\n')}
 function enlaceWA(v){const tel=String(v.tel||'').replace(/\D/g,'');return 'https://api.whatsapp.com/send?'+(tel?'phone='+(tel.length===8?'504'+tel:tel)+'&':'')+'text='+encodeURIComponent(recibo(v))}
 function tabla(l){return `<div class="tw"><table class="t"><tr><th>Cliente</th><th>Pedido</th><th>Total</th><th>Pagó</th><th>Debe</th><th>Estado</th></tr>${l.map(v=>{const id=esc(v.id),k='o:'+v.id,pend=!ok(v),d=saldo(v),a=r(total(v)-d),b=(t,c='')=>`<button ${c} data-a="cobrar" data-id="${id}">${t}</button> `;
 const wa=`<a class="wa" target="_blank" rel="noopener" href="${esc(enlaceWA(v))}">📲 Enviar recibo</a>`;
