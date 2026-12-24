@@ -2,7 +2,8 @@
 <html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playfair+Display:ital,wght@0,800;1,700&family=Dancing+Script:wght@700&display=swap">
 <title>Control de venta de pan</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#8a4310">
+<meta name="theme-color" content="#1c130a">
+<meta name="apple-mobile-web-app-title" content="Panadería">
 <link rel="apple-touch-icon" href="icono-192.png">
 <meta name="claude:search" content="Control de ventas y encargos de pan en Lempiras, con fiados, abonos, gastos, bandejas del día, calculadora de vuelto y respaldo.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -105,6 +106,16 @@ h1{font-size:1.9rem}
 .menu .carpeta .bor,.menu .carpeta .res{width:64px;flex:none;margin:0;padding:4px;border-radius:16px;font-size:.8rem!important}
 .menu .carpeta .res{width:96px;background:#2e7d32;color:#fff}
 #bus{width:100%;box-sizing:border-box;border-radius:999px;padding:12px 18px}
+</style>
+<style>
+:root,:root[data-theme=light]{--bg:#1c130a;--card:#2b1d10;--ink:#fff3df;--g:#b3611f;--g2:#6dbb6f;--line:#5e4527;--bad:#ff8a80;color-scheme:dark}
+body{background-color:var(--bg);color:var(--ink)}
+.c,.k div{background:var(--card);box-shadow:0 6px 18px #0006}
+.menu{background:var(--card)}.menu h2{color:#f7dc8a!important}
+.menu .carpeta .sec{background:#3a2814;color:#fff3df;border-color:#5e4527;border-left-color:#f6b72b}
+.sec em.debe{color:#ff8a80;border:0;box-shadow:none}.sec em.bien{color:#8fd693}
+.ico{background:#4a3218}
+#intro{background:radial-gradient(circle,#6b3a14,#1c130a)}#intro b{color:#f7dc8a;text-shadow:0 4px 14px #0008}
 </style>
 </head><body>
 <div class="banderas" aria-hidden="true"></div>
@@ -217,7 +228,7 @@ return `<div class="c"><div class="f"><label>Alcance<select data-flt="todo">${op
 Bandejas(){const ro=abierta()?'':'disabled';
 return `<div class="c"><h2>Bandejas del día</h2><div class="tw"><table><tr><th>Pan</th><th>Salieron</th><th>Vendido</th><th>Sin vender</th><th>Despachado</th></tr>${S.piezas.filter(p=>!p.off||J().inv[p.id]).map(p=>{const i=inv(p);return `<tr data-row="${esc(p.id)}"><td>${esc(p.n)} (${p.u})</td><td><input type="number" min="0" aria-label="Salieron ${esc(p.n)}" data-inv="ini" value="${esc(i.x.ini)}" ${ro}></td><td>${i.vend}</td><td><input type="number" min="0" aria-label="Sin vender ${esc(p.n)}" data-inv="sob" value="${esc(i.x.sob)}" ${ro}></td><td>${i.desp}</td></tr>`}).join('')}</table></div><small>Anote lo que salió al iniciar y lo que quedó al cerrar.</small></div>`},
 Gastos(){const j=J(),a=abierta();
-return `<div class="c"><h2>Gastos de la actividad</h2>${a?`<div class="f"><label>Tipo<select id="gt">${opts(['Harina e ingredientes','Bolsas','Mozos/ayudantes','Transporte/flete','Leña/gas','Empaque','Limpieza','Otro'].map(x=>[x,x]))}</select></label>${inp('Monto (L)','id="gm"','','number')}<button class="p" data-a="gasto">Agregar gasto</button></div>`:''}
+return `<div class="c"><h2>Gastos de la actividad</h2>${a?`<div class="f"><label>Tipo<select id="gt">${opts(['Harina e ingredientes','Bolsas','Mozos/ayudantes','Transporte/flete','Leña/gas','Empaque','Limpieza','Otro'].map(x=>[x,x]))}</select></label><label id="gnl" hidden>¿En qué se gastó?<input id="gn" placeholder="Ej: candelas, recarga"></label>${inp('Monto (L)','id="gm"','','number')}<button class="p" data-a="gasto">Agregar gasto</button></div>`:''}
 ${j.gastos.map((g,n)=>`<div class="r"><span>${esc(g.n)}</span><b>${L(g.m)}</b>${a?`<button class="x" data-a="del" data-l="gastos" data-n="${n}">Borrar</button>`:''}</div>`).join('')}</div>`},
 Precios(){const cats=[...new Set(S.piezas.map(p=>p.cat))];
 return `<div class="c"><h2>Ajuste masivo</h2><div class="f"><label>Categoría<select id="ac">${opts([['','Todas'],...cats.map(c=>[c,c])])}</select></label><label>Tipo<select id="at">${opts([['L','En lempiras'],['%','En porcentaje']])}</select></label>${inp('Cantidad (negativa baja)','id="av"','','number')}<button class="p" data-a="masivo">Aplicar</button></div></div>
@@ -259,7 +270,7 @@ if(ef&&o.con!==''&&+o.con<m)return msg('“Paga con” no alcanza.');
 const vu=ef&&o.con!==''?r(o.con-m):0;S.pagos.push({id:uid(),v:v.id,j:sel,f:now(),m,met:o.met});
 if(!d.solo){if(!ok(v))v.mod=m<deb?'fiado':'contado';v.ent=true}delete pay[k];cobrar=null;save();msg('Vuelto '+L(vu)+'. Queda debiendo '+L(r(deb-m)))},
 anular:d=>{S.ventas=S.ventas.filter(v=>v.id!==d.id);S.pagos=S.pagos.filter(p=>p.v!==d.id);save()},
-gasto:()=>{const m=r($('#gm').value);if(!(m>0))return msg('Escriba el monto.');J().gastos.push({n:$('#gt').value,m});save()},
+gasto:()=>{const m=r($('#gm').value);if(!(m>0))return msg('Escriba el monto.');const t=$('#gt').value,n=t==='Otro'?$('#gn').value.trim():t;if(!n)return msg('Escriba en qué se gastó.');J().gastos.push({n,m});save()},
 del:d=>{J()[d.l].splice(+d.n,1);save()},
 masivo:()=>{const v=+$('#av').value,c=$('#ac').value,t=$('#at').value;if(!v)return msg('Escriba cuánto subir o bajar.');S.piezas.filter(p=>!p.off&&(!c||p.cat===c)).forEach(p=>cambiar(p,t==='%'?p.p*(1+v/100):p.p+v));save();msg('Precios actualizados.')},
 pieza:()=>{S.piezas.push({id:uid(),n:'Nuevo pan',cat:'Pan dulce',p:0,u:'u',hist:[]});save()},
@@ -279,7 +290,8 @@ armado=null;if(acc[a](b.dataset)!==false)render()});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 if(d.d){D[d.d]=t.value;vueltos()}else if(d.q||d.pr){D[d.q?'q':'pr'][d.q||d.pr]=t.value;$('#tot').textContent=L(totD());if(d.q){const c=t.closest('.prod'),p=pz(d.q),n=+t.value||0;c.classList.toggle('sel',n>0);c.querySelector('.sub').textContent=n>0?n+' '+p.u+' = '+L(n*(D.pr[p.id]>''?+D.pr[p.id]:p.p)):''}vueltos()}else if(d.pk){cj(d.pk)[d.f]=t.value;vueltos()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
-if(t.id==='jsel'){sel=t.value;pay={};render()}
+if(t.id==='gt'){$('#gnl').hidden=t.value!=='Otro'}
+else if(t.id==='jsel'){sel=t.value;pay={};render()}
 else if(d.flt){F[d.flt]=d.flt==='todo'?!!t.value:t.value;render()}
 else if(d.f==='met')vueltos();
 else if(d.inv){const tr=t.closest('tr'),id=tr.dataset.row;(J().inv[id]??={})[d.inv]=t.value===''?'':r(t.value);save();const i=inv(pz(id));tr.cells[4].textContent=i.desp}
@@ -313,7 +325,7 @@ function restaurar(id){const x=(S.papelera||[]).find(p=>p.id===id);if(!x)return;
 S.borrados=(S.borrados||[]).filter(i=>!vuelve.has(i));S.jornadas=S.jornadas.filter(j=>j.id!==id);S.jornadas.push(x.j);S.ventas.push(...x.ventas);S.pagos.push(...x.pagos);S.papelera=S.papelera.filter(p=>p!==x);save();msg('Recuperada.')}
 document.addEventListener('input',e=>{if(e.target.id!=='bus')return;busca=e.target.value;document.querySelectorAll('#inicio [data-b]').forEach(c=>c.hidden=!c.dataset.b.includes(plano(busca)))});
 function inicio(m){$('#inicio').dataset.m=m||'';const h=$('#inicio'),hechas=S.jornadas.filter(usada);h.hidden=false;
-h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='papelera'?papeleraHTML():m==='lista'?listaHTML(hechas)+'<button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
+h.innerHTML='<div class="menu"><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSI5NiIgZmlsbD0iIzNiMWMwNiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjE2IiBmaWxsPSIjNWEyZTBlIiBzdHJva2U9IiNlOWMyNWEiIHN0cm9rZS13aWR0aD0iMTAiLz48cGF0aCBkPSJNMTEwIDMwMEMxMDAgMTgwIDE4MCAxMzAgMjU2IDEzMHMxNTYgNTAgMTQ2IDE3MHEtMTQ2IDQwLTI5MiAweiIgZmlsbD0iI2UzYTI0YSIgc3Ryb2tlPSIjZmZmM2RmIiBzdHJva2Utd2lkdGg9IjEwIi8+PHBhdGggZD0ibTE4MCAxODAgMzQgNjJtMzgtNzggMzAgNzBtNDQtNTQgMjQgNTQiIHN0cm9rZT0iIzhhNDMxMCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iMjU2IiB5PSIzOTUiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iNjgiIGZpbGw9IiNmN2RjOGEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBhbmFkZXLDrWE8L3RleHQ+PC9zdmc+" alt=""><h2>Panadería</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='papelera'?papeleraHTML():m==='lista'?listaHTML(hechas)+'<button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
 document.addEventListener('click',e=>{if(e.target.closest('#casa'))return inicio();const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;
 if(a==='abrir')return abrir(b.dataset.id);
 if(a==='restaurar'){restaurar(b.dataset.id);return inicio('lista')}
@@ -409,7 +421,7 @@ function unirCambios(b,l,r){
   },2000);
 })();
 </script>
-<div id="intro" aria-hidden="true"><img src="icono-512.png" alt=""><b>Panadería<small>✦ Pan calientito, recién horneado ✦</small></b></div>
+<div id="intro" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSI5NiIgZmlsbD0iIzNiMWMwNiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjE2IiBmaWxsPSIjNWEyZTBlIiBzdHJva2U9IiNlOWMyNWEiIHN0cm9rZS13aWR0aD0iMTAiLz48cGF0aCBkPSJNMTEwIDMwMEMxMDAgMTgwIDE4MCAxMzAgMjU2IDEzMHMxNTYgNTAgMTQ2IDE3MHEtMTQ2IDQwLTI5MiAweiIgZmlsbD0iI2UzYTI0YSIgc3Ryb2tlPSIjZmZmM2RmIiBzdHJva2Utd2lkdGg9IjEwIi8+PHBhdGggZD0ibTE4MCAxODAgMzQgNjJtMzgtNzggMzAgNzBtNDQtNTQgMjQgNTQiIHN0cm9rZT0iIzhhNDMxMCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iMjU2IiB5PSIzOTUiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iNjgiIGZpbGw9IiNmN2RjOGEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBhbmFkZXLDrWE8L3RleHQ+PC9zdmc+" alt=""><b>Panadería<small>✦ Pan calientito, recién horneado ✦</small></b></div>
 <script>
 const intro=document.getElementById('intro');
 ['🍞','🥐','🥖','🍩','🥯','🌾','🍞','🥐'].forEach((e,i)=>{const x=document.createElement('span');x.textContent=e;x.style.left=(i*12+3)+'%';x.style.animationDelay=(i%4)*.2+'s';intro.appendChild(x)});
@@ -610,8 +622,9 @@ function otras(x,frase,hay,sin,nombres){
   if(dice('gasto','gastos','gaste','gastamos','gastado')){
     if(!nums.length&&(dice('cuanto','cuales','dime')||dice('gastos'))){tab='Gastos';render();decir(g.length?'Gastos: '+g.map(a=>a.n+', '+dinero(a.m)).join('; ')+'. En total '+dinero(sum(g,a=>a.m))+'.':'No hay gastos anotados.');return true}
     const tipoDe=y=>(TIPOS.find(t=>t[1].split(' ').some(w=>y.p.includes(w)))||[])[0];
-    const pedirTipo=m=>{const t=tipoDe(x);const fin=n=>preguntar('¿Anoto un gasto de '+dinero(m)+' en '+n+'?',()=>{J().gastos.push({n,m});save();tab='Gastos';render();decir('Listo, gasto anotado.')});
-      if(t)return fin(t);preguntar('¿En qué fue el gasto?',null,y=>{fin(tipoDe(y)||'Otro');return true})};
+    const propio=y=>{let p=y.orig.slice(y.p.lastIndexOf('en')+1).filter(w=>!/^(lempiras?|fue|un|una|el|la|los|las|gasto|gaste|de|\d+)$/i.test(plano(w))).join(' ');return p?p[0].toUpperCase()+p.slice(1):''};
+    const pedirTipo=m=>{const t=tipoDe(x)||(x.p.includes('en')?propio(x):'');const fin=n=>preguntar('¿Anoto un gasto de '+dinero(m)+' en '+n+'?',()=>{J().gastos.push({n,m});save();tab='Gastos';render();decir('Listo, gasto anotado.')});
+      if(t)return fin(t);preguntar('¿En qué fue el gasto?',null,y=>{fin(tipoDe(y)||propio(y)||'Otro');return true})};
     if(nums.length)pedirTipo(r(nums[0]));
     else preguntar('¿De cuánto es el gasto?',null,y=>{const m=y.p.map(valor).find(v=>v>0);if(!m)return false;x=y.p.length>1?y:x;pedirTipo(m);return true});
     return true}
