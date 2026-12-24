@@ -112,7 +112,7 @@ h1{font-size:1.9rem}
 <div id="inicio" role="dialog" aria-label="Inicio"></div>
 <header>
 <svg class="logo" width="96" height="62" viewBox="0 0 96 62" role="img" aria-label="Hogaza y pan de coco"><path d="M4 50C2 22 20 10 34 10s32 12 30 40q-30 8-60 0z" fill="#e3a24a" stroke="#fff3df" stroke-width="3"/><path d="m18 24 8 12m6-18 8 14m8-10 6 12" stroke="#8a4310" stroke-width="4" stroke-linecap="round"/><ellipse cx="74" cy="45" rx="20" ry="14" fill="#f2bd63" stroke="#fff3df" stroke-width="3"/><path d="m64 40 3 3m7-7 2 4m8 0-3 3m-9 6h4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
-<div style="flex:1"><h1>Panadería Rivera</h1><button id="casa">🏠 Inicio</button><p class="lema">Pan calientito, recién horneado</p><select id="jsel" aria-label="Actividad"></select></div></header>
+<div style="flex:1"><h1>Panadería</h1><button id="casa">🏠 Inicio</button><p class="lema">Pan calientito, recién horneado</p><select id="jsel" aria-label="Actividad"></select></div></header>
 <div class="k" id="cards"></div><nav id="nav"></nav><section id="view"></section>
 <footer class="pie">🍞 🥖 🌿 🥯 🍩<b>¡Gracias por su compra!</b></footer>
 </main><div class="pasto" style="transform:scaleY(-1)"></div><div id="msg" role="status"></div>
@@ -313,7 +313,7 @@ function restaurar(id){const x=(S.papelera||[]).find(p=>p.id===id);if(!x)return;
 S.borrados=(S.borrados||[]).filter(i=>!vuelve.has(i));S.jornadas=S.jornadas.filter(j=>j.id!==id);S.jornadas.push(x.j);S.ventas.push(...x.ventas);S.pagos.push(...x.pagos);S.papelera=S.papelera.filter(p=>p!==x);save();msg('Recuperada.')}
 document.addEventListener('input',e=>{if(e.target.id!=='bus')return;busca=e.target.value;document.querySelectorAll('#inicio [data-b]').forEach(c=>c.hidden=!c.dataset.b.includes(plano(busca)))});
 function inicio(m){$('#inicio').dataset.m=m||'';const h=$('#inicio'),hechas=S.jornadas.filter(usada);h.hidden=false;
-h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería Rivera</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='papelera'?papeleraHTML():m==='lista'?listaHTML(hechas)+'<button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
+h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='papelera'?papeleraHTML():m==='lista'?listaHTML(hechas)+'<button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
 document.addEventListener('click',e=>{if(e.target.closest('#casa'))return inicio();const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;
 if(a==='abrir')return abrir(b.dataset.id);
 if(a==='restaurar'){restaurar(b.dataset.id);return inicio('lista')}
@@ -409,7 +409,7 @@ function unirCambios(b,l,r){
   },2000);
 })();
 </script>
-<div id="intro" aria-hidden="true"><img src="icono-512.png" alt=""><b>Panadería Rivera<small>✦ Pan calientito, recién horneado ✦</small></b></div>
+<div id="intro" aria-hidden="true"><img src="icono-512.png" alt=""><b>Panadería<small>✦ Pan calientito, recién horneado ✦</small></b></div>
 <script>
 const intro=document.getElementById('intro');
 ['🍞','🥐','🥖','🍩','🥯','🌾','🍞','🥐'].forEach((e,i)=>{const x=document.createElement('span');x.textContent=e;x.style.left=(i*12+3)+'%';x.style.animationDelay=(i%4)*.2+'s';intro.appendChild(x)});
@@ -426,7 +426,7 @@ async function excel(){
   function hoja(nombre,cols,filas){
     const h=wb.addWorksheet(nombre,{views:[{state:'frozen',ySplit:3}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
     const borde={style:'thin',color:{argb:'FFE8CFA5'}},marco={top:borde,left:borde,bottom:borde,right:borde},fondo=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
-    h.mergeCells(1,1,1,cols.length);const t=h.getCell(1,1);t.value='Panadería Rivera · '+nombre;t.font={bold:true,size:16,color:{argb:'FF8A4310'}};t.alignment={horizontal:'center'};
+    h.mergeCells(1,1,1,cols.length);const t=h.getCell(1,1);t.value='Panadería · '+nombre;t.font={bold:true,size:16,color:{argb:'FF8A4310'}};t.alignment={horizontal:'center'};
     h.getCell(2,1).value='Descargado el '+dia(hoy());
     cols.forEach((c,i)=>{h.getColumn(i+1).width=c[1];const x=h.getCell(3,i+1);x.value=c[0];x.font={bold:true,color:{argb:'FFFFFFFF'}};x.fill=fondo('FF8A4310');x.border=marco;x.alignment={vertical:'middle',horizontal:'center',wrapText:true}});
     filas.forEach((f,n)=>f.forEach((v,i)=>{const x=h.getCell(n+4,i+1);x.value=v;x.border=marco;x.alignment={vertical:'top',wrapText:true};if(n%2)x.fill=fondo('FFFFF3DF');if(cols[i][2]==='L'||cols[i][2]==='S')x.numFmt='"L "#,##0.00'}));
@@ -455,7 +455,7 @@ async function excel(){
   hoja('Pagos',[['Actividad',44],['Fecha',12],['Cliente',26],['Monto',15,'S']],S.pagos.map(p=>[act(p.j),dia(p.f),S.ventas.find(v=>v.id===p.v)?.cli||'',p.m]));
   hoja('Gastos',[['Actividad',44],['Detalle',34],['Tipo',12],['Monto',15,'S']],S.jornadas.flatMap(j=>[...(j.gastos||[]).map(g=>[act(j.id),g.n,'Gasto',g.m]),...(j.fijos||[]).filter(g=>g.m>0).map(g=>[act(j.id),g.n,'Fijo',g.m])]));
   const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),l=document.createElement('a');
-  l.href=url;l.download='Panaderia-Rivera-'+hoy()+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+'.xlsx';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  l.href=url;l.download='Panaderia-'+hoy()+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+'.xlsx';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-xls]'))return;msg('Preparando el Excel…');excel().then(()=>msg('Excel descargado.')).catch(()=>msg('No se pudo crear el Excel. Revise su internet.'))});
 </script>
