@@ -112,7 +112,7 @@ h1{font-size:1.9rem}
 <div id="inicio" role="dialog" aria-label="Inicio"></div>
 <header>
 <svg class="logo" width="96" height="62" viewBox="0 0 96 62" role="img" aria-label="Hogaza y pan de coco"><path d="M4 50C2 22 20 10 34 10s32 12 30 40q-30 8-60 0z" fill="#e3a24a" stroke="#fff3df" stroke-width="3"/><path d="m18 24 8 12m6-18 8 14m8-10 6 12" stroke="#8a4310" stroke-width="4" stroke-linecap="round"/><ellipse cx="74" cy="45" rx="20" ry="14" fill="#f2bd63" stroke="#fff3df" stroke-width="3"/><path d="m64 40 3 3m7-7 2 4m8 0-3 3m-9 6h4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
-<div style="flex:1"><h1>Panadería Rivera</h1><button id="casa">🏠 Inicio</button><p class="lema">Pan calientito, recién horneado</p><select id="jsel" aria-label="Actividad"></select></div></header>
+<div style="flex:1"><h1>Panadería</h1><button id="casa">🏠 Inicio</button><p class="lema">Pan calientito, recién horneado</p><select id="jsel" aria-label="Actividad"></select></div></header>
 <div class="k" id="cards"></div><nav id="nav"></nav><section id="view"></section>
 <footer class="pie">🍞 🥖 🌿 🥯 🍩<b>¡Gracias por su compra!</b></footer>
 </main><div class="pasto" style="transform:scaleY(-1)"></div><div id="msg" role="status"></div>
@@ -167,7 +167,7 @@ const items=()=>S.piezas.filter(p=>!p.off&&+D.q[p.id]>0).map(p=>{const pr=D.pr[p
 const totD=()=>sum(items(),i=>r(i.cant*i.precio));
 const lista=v=>v.items.map(i=>`${q(i.cant)} ${i.u} ${esc(i.n)}${i.mod?' <span class="tag">precio modificado</span>':''}`).join('<br>');
 function tabla(l){return `<div class="tw"><table class="t"><tr><th>Cliente</th><th>Pedido</th><th>Total</th><th>Pagó</th><th>Debe</th><th>Estado</th></tr>${l.map(v=>{const id=esc(v.id),k='o:'+v.id,pend=!ok(v),d=saldo(v),a=r(total(v)-d),b=(t,c='')=>`<button ${c} data-a="cobrar" data-id="${id}">${t}</button> `;
-const tel=String(v.tel||'').replace(/\D/g,''),txt=`🍞 *Panadería Rivera*\nCliente: ${v.cli}\n${v.items.map(i=>`• ${q(i.cant)} ${i.u} ${i.n}: ${L(i.cant*i.precio)}`).join('\n')}\n*Total: ${L(total(v))}*\n${d>0?'Debe: '+L(d):'Pagado ✅'}\n¡Gracias por su compra!`;
+const tel=String(v.tel||'').replace(/\D/g,''),txt=`🍞 *Panadería*\nCliente: ${v.cli}\n${v.items.map(i=>`• ${q(i.cant)} ${i.u} ${i.n}: ${L(i.cant*i.precio)}`).join('\n')}\n*Total: ${L(total(v))}*\n${d>0?'Debe: '+L(d):'Pagado ✅'}\n¡Gracias por su compra!`;
 const wa=`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${tel.length===8?'504'+tel:tel}?text=${encodeURIComponent(txt)}">📲 Enviar recibo</a>`;
 return `<tr><td data-l="Cliente"><b>${esc(v.cli)}</b><br><small>${esc(v.tel)} ${esc(v.nota)}</small><br>${v.s==null?botonesS('asignar',v.id):`<span class="soc s${v.s}">${esc(so()[v.s])}</span>`}</td><td data-l="Pedido">${lista(v)}</td><td data-l="Total"><b>${L(total(v))}</b></td><td data-l="Pagó">${L(a)}</td><td data-l="Debe"><b class="${d>0?'x':''}">${L(d)}</b></td><td data-l="Estado"><span class="tag">${pend?(a>0?'Por entregar, con abono':'Por entregar'):d>0?(a>0?'Entregado, pagó una parte':'Fiado'):'Entregado y pagado'}</span><br>${wa}<br>
 <button data-a="editar" data-id="${id}">✏️ Editar</button> ${abierta()&&d>0?`<button class="b-pag" data-a="cobrar" data-m="todo" data-id="${id}">✅ Pagado</button> <button class="b-par" data-a="cobrar" data-m="parte" data-id="${id}">🪙 Pagó una parte</button> `:''}${abierta()&&pend?`<button class="b-fia" data-a="fiar" data-id="${id}">📝 Fiado</button> <button class="x" data-a="anular" data-id="${id}">Borrar</button>`:''}
@@ -337,7 +337,7 @@ function restaurar(id){const x=(S.papelera||[]).find(p=>p.id===id);if(!x)return;
 S.borrados=(S.borrados||[]).filter(i=>!vuelve.has(i));S.jornadas=S.jornadas.filter(j=>j.id!==id);S.jornadas.push(x.j);S.ventas.push(...x.ventas);S.pagos.push(...x.pagos);S.papelera=S.papelera.filter(p=>p!==x);save();msg('Recuperada.')}
 document.addEventListener('input',e=>{if(e.target.id!=='bus')return;busca=e.target.value;document.querySelectorAll('#inicio [data-b]').forEach(c=>c.hidden=!c.dataset.b.includes(plano(busca)))});
 function inicio(m){$('#inicio').dataset.m=m||'';const h=$('#inicio'),hechas=S.jornadas.filter(usada);h.hidden=false;
-h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería Rivera</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='papelera'?papeleraHTML():m==='lista'?listaHTML(hechas)+'<button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
+h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='papelera'?papeleraHTML():m==='lista'?listaHTML(hechas)+'<button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
 document.addEventListener('click',e=>{if(e.target.closest('#casa'))return inicio();const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;
 if(a==='abrir')return abrir(b.dataset.id);
 if(a==='restaurar'){restaurar(b.dataset.id);return inicio('lista')}
@@ -435,7 +435,7 @@ function unirCambios(b,l,r){
   },2000);
 })();
 </script>
-<div id="intro" aria-hidden="true"><img src="icono-512.png" alt=""><b>Panadería Rivera<small>✦ Pan calientito, recién horneado ✦</small></b></div>
+<div id="intro" aria-hidden="true"><img src="icono-512.png" alt=""><b>Panadería<small>✦ Pan calientito, recién horneado ✦</small></b></div>
 <script>
 const intro=document.getElementById('intro');
 ['🍞','🥐','🥖','🍩','🥯','🌾','🍞','🥐'].forEach((e,i)=>{const x=document.createElement('span');x.textContent=e;x.style.left=(i*12+3)+'%';x.style.animationDelay=(i%4)*.2+'s';intro.appendChild(x)});
@@ -475,7 +475,7 @@ async function excel(){
       const a=h.getCell(f,1),b=h.getCell(f,5);a.value=n;b.value=m;b.numFmt='"L "#,##0.00';
       [a,b].forEach(x=>{x.border=marco;x.font={bold:true,size:k===4?14:12,color:{argb:'FF2E1A08'}};x.fill=fondo(k===4?'F6C35B':k%2?'FFF7EA':'FFFFFF')});
       a.alignment={horizontal:'left',vertical:'middle'};b.alignment={horizontal:'right',vertical:'middle'};h.getRow(f).height=k===4?24:20;f++});f++}
-  banda('🥖  PANADERÍA RIVERA  🥖','3A2412','F6C35B',20,38);
+  banda('🥖  PANADERÍA  🥖','3A2412','F6C35B',20,38);
   banda('Pan calientito, recién horneado  ·  Descargado el '+dia(hoy()),'8A4310','FFF3DF',11,20);f++;
   const acts=S.jornadas.filter(j=>S.ventas.some(v=>v.j===j.id)||gastosDe(j).length).reverse();
   acts.forEach(j=>{
@@ -501,7 +501,7 @@ async function excel(){
     resumen('⭐  Resumen general',S.ventas,S.jornadas.flatMap(gastosDe))}
   if(!acts.length)banda('Todavía no hay encargos ni gastos.','FFF3DF','3A2412',12,24);
   const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');
-  a.href=url;a.download='Panaderia-Rivera-'+hoy()+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  a.href=url;a.download='Panaderia-'+hoy()+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-xls]'))return;msg('Preparando el Excel…');excel().then(()=>msg('Excel descargado.')).catch(()=>msg('No se pudo crear el Excel. Revise su internet.'))});
 </script>
@@ -528,7 +528,7 @@ const decir1=i=>q(i.cant)+(UNI[i.u]||UNI.u)[i.cant>1?1:0]+' '+(i.cant>1?i.n.repl
 const lista2=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l.at(-1);
 
 function burbuja(oido,resp){const b=$('#asis');b.hidden=false;b.innerHTML=(oido?'<small>Oí: “'+esc(oido)+'”</small>':'')+(resp?'<div>'+esc(resp)+'</div>':'');clearTimeout(burbuja.t);burbuja.t=setTimeout(()=>b.hidden=true,Math.max(7000,String(resp||'').length*90))}
-function callar(){const rc=vz.rec;if(!rc)return;vz.rec=null;rc.onstart=rc.onresult=rc.onerror=rc.onend=null;rc.abort()}
+function callar(){clearTimeout(vz.pausa);const rc=vz.rec;if(!rc)return;vz.rec=null;rc.onstart=rc.onresult=rc.onerror=rc.onend=null;rc.abort()}
 function decir(t){
   vz.dicho=t;
   burbuja(vz.oido,t);
@@ -537,7 +537,7 @@ function decir(t){
   const u=new SpeechSynthesisUtterance(t),v=s.getVoices().filter(x=>/^es/i.test(x.lang));
   u.lang='es-US';u.rate=1.35;const voz=v.find(x=>/es[-_](HN|US|MX)/i.test(x.lang))||v[0];if(voz){u.voice=voz;u.lang=voz.lang}
   const turno=++vz.turno;vz.hablando=true;
-  const fin=()=>{if(turno!==vz.turno||!vz.hablando)return;vz.hablando=false;reposo();burbuja(vz.oido,t);setTimeout(escuchar,250)};
+  const fin=()=>{if(turno!==vz.turno||!vz.hablando)return;vz.hablando=false;reposo();burbuja(vz.oido,t);setTimeout(escuchar,80)};
   u.onend=u.onerror=fin;setTimeout(fin,2500+t.length*95);s.speak(u);
 }
 
@@ -577,7 +577,7 @@ function quitarSocia(x){
     let a=i-1;if(x.p[a-1]==='es')a--;if(x.p[a-1]==='cliente'||x.p[a-1]==='clienta'){a--;if(['el','la'].includes(x.p[a-1]))a--}
     cortar(x,a,i-a+1);return s}
 }
-const NO_NOMBRE=new Set('a al para de del el la los cliente clienta es se llama nombre que y un una encargo encargos pedido quiere pide pidio lleva encarga necesita son agrega agregar agregale agregue anade anota anotar anotale anotalo pon ponle haz hace hazme haga hagame nuevo favor por socia mas con nota encargalo guardalo guarda guardar luego despues ahora tambien porfa ponga pongame apunta apuntame apuntale mete metele registra registrame echale dele deme dame oiga mire bueno ok okey este pues entonces ah eh se le lo otra orden senor senora agregame quiero quisiera hacer puedes podria me ayudas ayudame otro crear anadir vamos voy media docena docenas bolsa bolsas si no'.split(' '));
+const NO_NOMBRE=new Set('a al para de del el la los cliente clienta es se llama nombre que y un una encargo encargos pedido quiere pide pidio lleva encarga necesita son agrega agregar agregale agregue anade anota anotar anotale anotalo pon ponle haz hace hazme haga hagame nuevo favor por socia mas con nota encargalo guardalo guarda guardar luego despues ahora tambien porfa pidieron llamo llego vino dijo ocupa ocupo necesito toma nota fijate mira hola buenas buenos dias tardes noches porfavor ponga pongame apunta apuntame apuntale mete metele registra registrame echale dele deme dame oiga mire bueno ok okey este pues entonces ah eh se le lo otra orden senor senora agregame quiero quisiera hacer puedes podria me ayudas ayudame otro crear anadir vamos voy media docena docenas bolsa bolsas si no'.split(' '));
 function nombreNuevo(x,soloMarcado){
   const esProd=i=>S.piezas.some(p=>!p.off&&p.n.split(/\s+/).map(son).every((w,j)=>x.k[i+j]===w));
   const corre=i=>{const c=[];for(;i<x.p.length&&c.length<4;i++){if(NO_NOMBRE.has(x.p[i])||valor(x.p[i])!==undefined||esProd(i))break;c.push(x.orig[i])}return c.join(' ')};
@@ -759,10 +759,29 @@ function normaliza(t){return t
   .replace(/\b(un|otro|nuevo|una|otra) (cargo|orden|apunte)(?![a-záéíóúñ])/gi,'un encargo')
   .replace(/\b(agr[eé]g\w*|agregu\w*|an[oó]t\w*|ap[uú]nt\w*|p[oó]n(?:ga|gan|me|le|game|gale|er)?|reg[ií]str\w*|m[eé]t\w*|haz|hace|h[aá]g\w+|cre[ae]\w*|tom[ae]\w*)(?: me| le)? (?:un |una |el |otro |otra |nuevo )*(?:nuevo )?(encargo|pedido|orden)(?![a-záéíóúñ])/gi,'un encargo');
 }
+/* otras formas de pedir lo mismo: se traducen a las órdenes que ya entiende (sin importar tildes) */
+const SINONIMOS=[
+  ['(?:quien(?:es)? (?:(?:me|nos) )?(?:falta(?:n)? (?:de |por )?pagar(?:me|nos)?|no (?:me |nos )?(?:ha|han) pagado)|a quien(?:es)? (?:le |les )?(?:tengo|tenemos|hay) que cobrar(?:le)?|(?:la )?lista de (?:los )?deudores)','quién debe'],
+  ['(?:pasame|mandame|bajame|dame|sacame|generame|quiero|necesito) (?:el |un )?(?:excel|reporte|informe|archivo de excel)','exporta el excel'],
+  ['(?:cuanto (?:se )?(?:ha |hemos )?(?:vendio|vendido|vendimos|ganado|gano|ganamos)|como nos fue|(?:haz|hazme|dame|saca|sacame) las cuentas|las cuentas del dia)','resumen'],
+  ['(?:que (?:encargos|pedidos) (?:me |nos )?faltan|a quien(?:es)? (?:me |nos |le |les )?falta (?:de |por )?entregar(?:le)?|que (?:me |nos )?queda por entregar|que hay que hacer)','que falta'],
+  ['(?:cuanto (?:me|nos) toca(?: a cada (?:una|quien))?|(?:haz|hazme|dame) el reparto)','cuanto le toca'],
+  ['(?:queda debiendo|se lo (?:lleva|llevo) (?:fiado|al credito)|al credito|anotaselo fiado)','fiado'],
+  ['(?:recibele el pago a|ya me pago|me pago|ya pago|ya cancelo|me cancelo)','cobra'],
+  ['ya no (?:quiere|va a querer) (?:el |su )?(?:encargo|pedido)','borra el encargo'],
+  ['(?:ya no (?:quiere|va a querer)|bajale|descuentale|rebajale|eliminale)','quítale'],
+  ['(?:sumale|aumentale|echale|adicionale|añadele|ponle|metele|tambien (?:quiere|pide|va a querer|va a llevar))(?! (?:un |el |otro |nuevo )?(?:encargo|pedido))','agrégale'],
+  ['(?:cuanto es lo|que es lo|cual es (?:el )?(?:pedido|encargo)|revisa(?:me)? (?:el )?(?:pedido|encargo)?|fijate (?:en )?(?:el )?(?:pedido|encargo)?|muestrame (?:el )?(?:pedido|encargo)|como va (?:el )?(?:pedido|encargo)) (?:de|del)','busca a'],
+  ['(?:toma(?:me)? nota(?: de)?|apuntame que|anotame que)','anota'],
+  ['(?:compre|compramos|pague|pagamos)(?= .*(?:harina|huevo|azucar|manteca|levadura|queso|bolsas para|mozo|ayudante|transporte|flete|leña|gas|empaque|jabon))','gasté'],
+  ['un par de','dos']
+].map(([a,b])=>[new RegExp('(?<![a-záéíóúñ])'+a.replace(/[aeiou]/g,c=>'['+c+'áéíóú'['aeiou'.indexOf(c)]+']')+'(?![a-záéíóúñ])','gi'),b]);
 function orden(texto){
+  texto=SINONIMOS.reduce((t,[a,b])=>t.replace(a,b),texto);
   texto=normaliza(texto);
   const x=partir(texto),dice=(...a)=>a.some(w=>x.p.includes(w)),frase=' '+x.p.join(' ')+' ';
   if(!x.p.length)return decir('Dígame, ¿en qué puedo ayudarle?');
+  if(!vz.espera&&/^ (hola|buenas|buenos dias|buenas tardes|buenas noches|oiga|oye) $/.test(frase))return decir('Hola, dígame.');
   if(!vz.espera&&/^ (no|no gracias|nada|nada mas|eso es todo|gracias|muchas gracias) $/.test(frase)){apagar();return decir('Con gusto. Toque el micrófono cuando me necesite.')}
   if(/ (ayuda|que puedes hacer|que puede hacer) /.test(frase))return decir('Puedo anotar o cambiar encargos, cobrar, buscar clientes, anotar gastos, decir quién debe, el resumen, lo que falta entregar y descargar el Excel. ¿Qué hacemos?');
   if(/ (apagate|deja de escuchar|callate|adios) /.test(frase)){apagar();return decir('Está bien, dejo de escuchar.')}
@@ -867,10 +886,11 @@ function escuchar(){
   if(!vz.on||vz.hablando||vz.rec||document.hidden)return;
   const rc=vz.rec=new SR();rc.lang='es-HN';rc.interimResults=true;
   let parcial='';
-  const entregar=t=>{parcial='';if(vz.rec!==rc)return;rc.onresult=rc.onend=null;vz.rec=null;rc.abort();oir(t);setTimeout(escuchar,400)};
+  const entregar=t=>{parcial='';clearTimeout(vz.pausa);if(vz.rec!==rc)return;rc.onresult=rc.onend=null;vz.rec=null;rc.abort();oir(t);setTimeout(escuchar,150)};
   rc.onstart=()=>{if($('#asis').hidden)burbuja('','🎤 Le escucho, hable ahora.')};
   rc.onresult=e=>{const res=[...e.results],t=res.map(x=>x[0].transcript).join(' ').trim();
-    if(res.at(-1).isFinal)return entregar(t);parcial=t;reposo();burbuja(t,'Escuchando…')};
+    if(res.at(-1).isFinal)return entregar(t);parcial=t;reposo();burbuja(t,'Escuchando…');
+    clearTimeout(vz.pausa);vz.pausa=setTimeout(()=>entregar(t),1100)};
   rc.onerror=e=>{if(['no-speech','aborted'].includes(e.error))return;apagar();
     burbuja('',e.error==='network'?'Para dictar se necesita internet.':['not-allowed','service-not-allowed','audio-capture'].includes(e.error)?'No tengo permiso para el micrófono. Abra la app en Chrome y permita el micrófono.':'El micrófono falló ('+e.error+').')};
   rc.onend=()=>{if(vz.rec!==rc)return;if(parcial)return entregar(parcial);vz.rec=null;setTimeout(escuchar,400)};
@@ -883,7 +903,7 @@ $('#voz').onclick=()=>{
   if(!SR)return msg('Este navegador no permite dictar. Use Chrome.');
   if(vz.on){apagar();window.speechSynthesis?.cancel();vz.hablando=false;return burbuja('','Micrófono apagado.')}
   vz.on=true;vz.oido='';$('#voz').classList.add('oye');pantallaEncendida();
-  reposo();decir('¿En qué puedo ayudarle?');if(!window.speechSynthesis)escuchar();
+  reposo();decir('Dígame.');if(!window.speechSynthesis)escuchar();
 };
 document.addEventListener('visibilitychange',()=>{if(!vz.on)return;if(document.hidden)callar();else{pantallaEncendida();escuchar()}});
 document.addEventListener('change',e=>{if(e.target.id==='asnom'&&e.target.value.trim()){S.asistente=e.target.value.trim().split(/\s+/)[0];save();msg('Ahora se llama '+S.asistente)}});
@@ -998,6 +1018,46 @@ vistas.Jornada=()=>respaldoBase()+`<div class="c"><h2>🎤 Asistente de voz</h2>
       cola.forEach(subir);
     }}catch(e){ref=null}
   pintar();
+})();
+</script>
+<div id="guia" role="dialog" aria-modal="true" aria-label="Cómo usar la app" hidden><div class="gc"></div></div>
+<button type="button" id="ayuda" aria-label="Ver las instrucciones">❓</button>
+<style>
+#ayuda{position:fixed;right:20px;bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:50;width:46px;height:46px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:1.3rem;background:#3a2a19;border:2px solid #f6c35b;box-shadow:0 4px 12px #0008}
+#guia{position:fixed;inset:0;z-index:200;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
+#guia[hidden]{display:none}
+#guia .gc{width:100%;max-width:420px;max-height:92dvh;overflow-y:auto;background:#2b1d10;color:#fff3df;border:3px solid #f6c35b;border-radius:24px;padding:20px;text-align:center}
+#guia .gico{font-size:3.2rem}#guia h2{margin:6px 0 10px;color:#f6c35b}
+#guia ul{text-align:left;padding-left:20px;line-height:1.5;font-size:1.05rem}#guia li{margin-bottom:8px}
+#guia .puntos{letter-spacing:6px;color:#f6c35b;margin:10px 0}
+#guia button{width:100%;margin:6px 0 0;padding:14px;border-radius:30px;font-weight:700;font-size:1.05rem;background:#f6c35b;color:#2e1a08;border:0}
+#guia button.gs{background:none;color:#fff3df;border:1px solid #f6c35b88;font-weight:400}
+</style>
+<script>
+/* ===== INSTRUCCIONES PARA UN CELULAR NUEVO ===== */
+(function(){
+  const PASOS=[
+    ['🍞','¡Bienvenida!',['Esta app sirve para anotar los encargos de pan, los pagos y los gastos.','Son pocos pasos. Lea y toque <b>Siguiente</b>.']],
+    ['➕','Para empezar',['<b>➕ Crear</b>: empieza un día de reparto nuevo. Elija la fecha y toque <b>Empezar</b>.','<b>📂 Continuar</b>: abre uno que ya existe.','<b>🏠 Inicio</b>: regresa a la primera pantalla.']],
+    ['📝','Anotar un encargo',['En <b>Ventas</b> escriba el nombre del cliente, o elija uno guardado.','Toque de quién es el cliente.','Ponga cuántos panes con <b>+</b> y toque <b>Guardar encargo</b>.','Para corregirlo, toque <b>✏️ Editar</b>.']],
+    ['🎤','Anotar hablando',['Dentro de un día de reparto, toque <b>🎤</b> y permita el micrófono.','Diga de corrido: <b>“Josué, cliente de Yami, 4 semitas y 2 tortas”</b>.','Para preguntar: <b>“Busca a Josué”</b> o <b>“¿Quién debe?”</b>.','Si se equivoca, diga <b>“Me equivoqué”</b>.']],
+    ['⌨️','¿No quiere hablar?',['No es obligatorio usar la voz: <b>todo se puede hacer escribiendo y tocando</b>.','Toque el cuadro, escriba con el teclado y use los botones <b>+</b> y <b>−</b>.','El <b>🎤</b> es solo una ayuda para ir más rápido.']],
+    ['🗂️','Las demás pestañas',['Deslice los botones de las pestañas para verlas todas.','<b>👥 Clientes</b>: nombres guardados. <b>🔴 Fiados</b>: quién debe.','<b>📒 Todo</b>: todos los encargos. <b>🧺 Bandejas</b>: pan que salió y sobró.','<b>💸 Gastos</b>: en qué se gastó. <b>🏷️ Precios</b>: cambiar precios.','<b>🤝 Reparto</b>: cuánto le toca a cada una.']],
+    ['💵','Cobrar',['En el encargo toque el botón de pago, o diga <b>“Cobra a Josué, paga con 500”</b>.','La app le dice el vuelto. Confirme con <b>sí</b>.','Si no paga, quede como <b>fiado</b>.']],
+    ['📊','El Excel',['Vaya a la pestaña <b>📅 Respaldo</b> y toque <b>⬇️ Descargar Excel</b>. También puede decir <b>“Exporta el Excel”</b>.','Se guarda en la carpeta <b>Descargas</b> del celular. Necesita internet.','Es <b>una sola hoja</b> con: resumen, clientes de cada quien, total de panes, gastos, reparto y pagos.']],
+    ['💬','Chat y datos',['Toque <b>💬</b> para escribirse con la otra persona.','Los dos celulares deben abrir <b>el mismo enlace</b>, con internet.','No borre los datos del navegador sin tener guardado su enlace.']]
+  ];
+  const g=document.getElementById('guia'),caja=g.firstElementChild;let n=0;
+  function pintar(){const[i,t,l]=PASOS[n],fin=n===PASOS.length-1;
+    caja.innerHTML=`<div class="gico">${i}</div><h2>${t}</h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><div class="puntos">${PASOS.map((_,k)=>k===n?'●':'○').join('')}</div><button type="button" data-g="sig">${fin?'¡Entendido!':'Siguiente ➜'}</button>${n?'<button type="button" class="gs" data-g="ant">Atrás</button>':''}${fin?'':'<button type="button" class="gs" data-g="fin">Saltar</button>'}`;caja.scrollTop=0}
+  g.addEventListener('click',e=>{const a=e.target.closest('[data-g]')?.dataset.g;if(!a)return;
+    if(a==='ant')n--;else if(a==='sig'&&n<PASOS.length-1)n++;
+    else{g.hidden=true;try{localStorage.setItem('pan_guia','1')}catch(x){}return}
+    pintar()});
+  document.getElementById('ayuda').onclick=()=>{n=0;pintar();g.hidden=false};
+  let visto=false;try{visto=!!localStorage.getItem('pan_guia')}catch(x){}
+  /* sale después de la animación de bienvenida */
+  if(!visto)setTimeout(()=>{pintar();g.hidden=false},3200);
 })();
 </script>
 </body></html>
