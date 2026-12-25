@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playfair+Display:ital,wght@0,800;1,700&family=Dancing+Script:wght@700&display=swap">
+<html lang="es" data-theme="dark"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playfair+Display:ital,wght@0,800;1,700&family=Dancing+Script:wght@700&display=swap">
 <title>Control de venta de pan</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#8a4310">
+<meta name="theme-color" content="#1c130a">
 <link rel="apple-touch-icon" href="icono-192.png">
 <meta name="claude:search" content="Control de ventas y encargos de pan en Lempiras, con fiados, abonos, gastos, bandejas del día, calculadora de vuelto y respaldo.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -315,7 +315,7 @@ S.jornadas.forEach((j,i)=>{if(/^Jornada /.test(j.n))j.n='Actividad '+(i+1);j.cer
 const usada=j=>j.creada||j.gastos.length||S.ventas.some(v=>v.j===j.id);
 function guardaBorrador(){try{localStorage.setItem(BOR,JSON.stringify({sel,D}))}catch(e){}}
 function abrir(id){sel=id;pay={};D=draft();try{const b=JSON.parse(localStorage.getItem(BOR));if(b&&b.sel===id)D=b.D}catch(e){}tab='Ventas';$('#inicio').hidden=true;render();scrollTo(0,0)}
-let abierto=false;
+let abierto=true;
 function pantallaClave(cambiar){const h=$('#inicio'),nueva=!S.clave,campo=(id,t)=>`<label>${t}<input type="password" id="${id}" autocomplete="off"></label>`;h.hidden=false;h.dataset.m='clave';
 h.innerHTML='<div class="menu"><div class="pan">🔒</div><h2>'+(nueva?'Cree su contraseña':cambiar?'Cambiar contraseña':'Contraseña')+'</h2>'+(nueva?campo('c1','Contraseña nueva')+campo('c2','Repítala')+'<button class="g1" data-h="guardar">Guardar</button>':cambiar?campo('c0','Contraseña actual')+campo('c1','Contraseña nueva')+campo('c2','Repítala')+'<button class="g1" data-h="guardar">Guardar</button>':campo('c0','Escriba la contraseña')+'<button class="g1" data-h="entrar">Entrar</button><button data-h="cambiar">Cambiar contraseña</button>')+'<button data-h="">Volver</button></div>'}
 async function cifrar(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -337,7 +337,7 @@ function restaurar(id){const x=(S.papelera||[]).find(p=>p.id===id);if(!x)return;
 S.borrados=(S.borrados||[]).filter(i=>!vuelve.has(i));S.jornadas=S.jornadas.filter(j=>j.id!==id);S.jornadas.push(x.j);S.ventas.push(...x.ventas);S.pagos.push(...x.pagos);S.papelera=S.papelera.filter(p=>p!==x);save();msg('Recuperada.')}
 document.addEventListener('input',e=>{if(e.target.id!=='bus')return;busca=e.target.value;document.querySelectorAll('#inicio [data-b]').forEach(c=>c.hidden=!c.dataset.b.includes(plano(busca)))});
 function inicio(m){$('#inicio').dataset.m=m||'';const h=$('#inicio'),hechas=S.jornadas.filter(usada);h.hidden=false;
-h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería Rivera</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='papelera'?papeleraHTML():m==='lista'?listaHTML(hechas)+'<button data-h="cambiar">🔒 Cambiar contraseña</button><button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
+h.innerHTML='<div class="menu"><img class="logo" src="icono-512.png" alt=""><h2>Panadería Rivera</h2><div class="adorno">🌾 ✦ 🥖 ✦ 🌾</div>'+(m==='crear'?`<label>¿Qué día se va a repartir?<input type="date" id="fr" value="${hoy()}"></label><button class="g1" data-h="empezar">▶ Empezar</button><button data-h="">Volver</button>`:m==='papelera'?papeleraHTML():m==='lista'?listaHTML(hechas)+'<button data-h="">Volver</button>':'<button class="g1" data-h="crear">➕ Crear</button><button class="g2" data-h="lista">📂 Continuar</button>')+'</div>'}
 document.addEventListener('click',e=>{if(e.target.closest('#casa'))return inicio();const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;
 if(a==='abrir')return abrir(b.dataset.id);
 if(a==='restaurar'){restaurar(b.dataset.id);return inicio('lista')}
