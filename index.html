@@ -177,8 +177,9 @@ return{x,vend,desp:sob===null?'sin contar':r(sal-sob),queda:r(sal-vend)}}
 const inp=(label,attr,val='',type='text')=>`<label>${label}<input type="${type}" ${type==='number'?'step="any" inputmode="decimal"':''} value="${esc(val)}" ${attr}></label>`;
 const opts=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
 const piezas=()=>S.piezas.filter(p=>!p.off).map(p=>[p.id,p.n]);
-function caja(k,o){return `<div class="f"><label>Método<select data-pk="${esc(k)}" data-f="met">${opts([['Efectivo','Efectivo'],['Transferencia','Transferencia']],o.met)}</select></label>${inp('Paga con',`data-pk="${esc(k)}" data-f="con"`,o.con,'number')}</div>
-<div class="f">${[20,50,100,200,500].map(b=>`<button data-a="bill" data-k="${esc(k)}" data-b="${b}">+L ${b}</button>`).join('')}<button data-a="bill" data-k="${esc(k)}" data-b="0">Borrar</button></div><div class="v" data-vu="${esc(k)}"></div>`}
+function caja(k,o){return `<div class="f"><label>Método<select data-pk="${esc(k)}" data-f="met">${opts([['Efectivo','Efectivo'],['Transferencia','Transferencia']],o.met)}</select></label></div>
+<details data-k="${esc(k)}" ${o.abre||o.con!==''?'open':''} ontoggle="const o=cj(this.dataset.k);o.abre=this.open;if(!this.open){o.con='';this.querySelector('[data-f=con]').value='';vueltos()}"><summary>💵 Calcular vuelto (opcional)</summary><div class="f">${inp('Paga con',`data-pk="${esc(k)}" data-f="con"`,o.con,'number')}</div>
+<div class="f">${[20,50,100,200,500].map(b=>`<button data-a="bill" data-k="${esc(k)}" data-b="${b}">+L ${b}</button>`).join('')}<button data-a="bill" data-k="${esc(k)}" data-b="0">Borrar</button></div></details><div class="v" data-vu="${esc(k)}"></div>`}
 const cj=k=>(pay[k]??={abono:'',met:'Efectivo',con:''});
 const deuda=k=>sum(hasta().filter(v=>v.cli.toLowerCase()===k),saldo);
 const monto=k=>{if(k==='new'){const a=cj(k).abono;return a>''?r(a):D.mod==='contado'&&D.ent?totD():0}const a=cj(k).abono;if(!k.startsWith('o:'))return r(a);const v=S.ventas.find(v=>'o:'+v.id===k);return a>''?r(a):v?saldo(v):0};
@@ -236,7 +237,7 @@ return `<div class="c"><h2>Ajuste masivo</h2><div class="f"><label>Categoría<se
 ${S.piezas.filter(p=>!p.off).map(p=>`<div class="c" data-pz="${esc(p.id)}"><div class="f">${inp('Pan','data-e="n"',p.n)}${inp('Categoría','data-e="cat"',p.cat)}${inp('Precio (L)','data-e="p"',p.p,'number')}<label>Cobro<select data-e="u">${opts([['u','Por unidad'],['bolsa','Por bolsa'],['doc','Por docena']],p.u)}</select></label><button class="x" data-a="off" data-id="${esc(p.id)}">Quitar</button></div><details><summary>Historial de precios (${p.hist.length})</summary>${p.hist.map(h=>`<div class="r"><span>${esc(h.f.replace('T',' '))}</span><span>${L(h.de)} a ${L(h.a)}</span></div>`).join('')}</details></div>`).join('')}<button data-a="pieza">Agregar pan</button>`},
 Jornada(){const j=J();
 return `<div class="c"><h2>${esc(j.n)}</h2><div class="f">${inp('Nombre','data-j="n"',j.n)}${inp('Fecha de reparto','data-j="ini"',j.ini,'date')}</div><small>Reparto: ${fl(j.ini)}. Creada el ${fl(j.creada||j.ini)}. Todo se guarda solo.</small></div>
-<div class="c"><h2>📊 Exportar a Excel</h2><p>Clientes, pedidos, pagos, panes y gastos de todas las actividades.</p><button class="p" data-xls>⬇️ Descargar Excel</button></div>
+<div class="c"><h2>📊 Exportar a Excel</h2><p>Resumen, clientes, pedidos, pagos, panes y gastos solo de esta actividad.</p><button class="p" data-xls>⬇️ Descargar Excel</button></div>
 <div class="c"><h2>Respaldo maestro</h2><div class="f"><button class="p" data-a="json">Exportar respaldo maestro (JSON)</button><label>Importar respaldo<input type="file" id="file" accept=".json,application/json"></label></div></div>`}};
 function cards(){const j=J(),vs=S.ventas.filter(v=>v.j===sel&&ok(v)),pg=S.pagos.filter(p=>p.j===sel),it=vs.flatMap(v=>v.items),tv=sum(vs,total),g=sum(j.gastos,x=>x.m);
 $('#jsel').innerHTML=opts(S.jornadas.map(x=>[x.id,fl(x.ini)+' · '+x.n]),sel);
@@ -477,7 +478,7 @@ async function excel(){
       a.alignment={horizontal:'left',vertical:'middle'};b.alignment={horizontal:'right',vertical:'middle'};h.getRow(f).height=k===4?24:20;f++});f++}
   banda('🥖  PANADERÍA  🥖','3A2412','F6C35B',20,38);
   banda('Pan calientito, recién horneado  ·  Descargado el '+dia(hoy()),'8A4310','FFF3DF',11,20);f++;
-  const acts=S.jornadas.filter(j=>S.ventas.some(v=>v.j===j.id)||gastosDe(j).length).reverse();
+  const acts=S.jornadas.filter(j=>j.id===sel).filter(j=>S.ventas.some(v=>v.j===j.id)||gastosDe(j).length).reverse();
   acts.forEach(j=>{
     const l=S.ventas.filter(v=>v.j===j.id);
     banda(`📅  ${j.n}  ·  Reparto ${dia(j.ini)}`,'3A2412','FFF3DF',15,30);f++;
@@ -501,7 +502,7 @@ async function excel(){
     resumen('⭐  Resumen general',S.ventas,S.jornadas.flatMap(gastosDe))}
   if(!acts.length)banda('Todavía no hay encargos ni gastos.','FFF3DF','3A2412',12,24);
   const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');
-  a.href=url;a.download='Panaderia-'+hoy()+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  a.href=url;a.download='Panaderia-'+(acts[0]?acts[0].n.replace(/[^\p{L}\p{N}]+/gu,'-')+'-':'')+hoy()+'_'+new Date().toTimeString().slice(0,8).replace(/:/g,'-')+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-xls]'))return;msg('Preparando el Excel…');excel().then(()=>msg('Excel descargado.')).catch(()=>msg('No se pudo crear el Excel. Revise su internet.'))});
 </script>
@@ -705,7 +706,24 @@ function cobro(n,x,fiado){
     l.forEach(v=>{if(!ok(v)){v.ent=true;v.mod=saldo(v)>0?'fiado':'contado'}});
     save();render();decir('Listo, cobrado. '+(vuelto>0?'Dé '+dinero(vuelto)+' de vuelto. ':'')+(paga<d?'Queda debiendo '+dinero(r(d-paga))+'.':'No debe nada.'))});
 }
-function editarPorVoz(v,hay,modo){
+/* espera el "sí" antes de guardar; si dicen más pan, lo suma y vuelve a preguntar */
+function esperarSi(t,guardar,masPan){
+  const repetir=()=>esperarSi(t,guardar,masPan);
+  const mas=y=>{const z=partir(y.orig.join(' ')),{hay,sin}=productos(z);
+    if(mencionados(z).length||z.p.some(w=>['encargo','pedido','quita','quitale','cobra','busca','gasto'].includes(w)))return false;
+    if(!hay.length||sin.length)return false;masPan(hay);return true};
+  vz.espera={si:y=>{if(!mas(y))guardar()},no:()=>decir('Está bien, no agrego nada.'),
+    libre:y=>{if(mas(y))return true;
+      if(y.p.some(w=>['listo','guardalo','encargalo','anotalo','guarda','guardar'].includes(w))){guardar();return true}
+      if(y.p.some(w=>['encargo','pedido','quita','quitale','cobra','busca','gasto','excel','inicio','salir'].includes(w)))return false;
+      repetir();return true}};
+  decir(t);
+}
+function editarPorVoz(v,hay,modo,confirmado){
+  if(modo==='sumar'&&!confirmado){
+    const lista=l=>lista2(l.map(([p,n])=>decir1({n:p.n,u:p.u,cant:n})));
+    return esperarSi('Voy a agregar '+lista(hay)+' a '+v.cli+'. ¿Confirmo?',()=>editarPorVoz(v,hay,modo,true),m=>editarPorVoz(v,[...hay,...m],modo));
+  }
   const c=cantidades(v);
   for(const [p,n] of hay){
     if(modo==='quitar'){if(!c[p.id])return decir(v.cli+' no pidió '+p.n+'.');c[p.id]=Math.max(0,r(c[p.id]-n))}
@@ -726,12 +744,13 @@ function algoMas(v,antes){
   vz.espera={extra:true,libre:sumar,no:fin,si:y=>{if(!sumar(y))preguntar('¿Qué le agrego?',null,sumar)}};
   decir(antes+'¿Agrego algo más a '+v.cli+'?');
 }
-function guardarBorradorVoz(){
+function guardarBorradorVoz(confirmado){
   if(!D.cli)return decir('¿A nombre de quién?');
   if(!items().length)return decir('¿Qué panes le anoto a '+D.cli+'?');
   if(D.s===undefined){const previo=S.ventas.findLast(v=>plano(v.cli)===plano(D.cli)&&v.s!=null);if(previo)D.s=previo.s;else D.s=fichaDe(D.cli)?.s??undefined}
   if(D.s===undefined)return preguntar('¿De quién es el cliente, de '+so().join(' o de ')+'?',null,x=>{const s=so().map(son).findIndex(n=>x.k.includes(n));if(s<0)return false;D.s=s;guardarBorradorVoz();return true});
   const n=D.cli,det=lista2(items().map(decir1)),t=totD();
+  if(!confirmado)return esperarSi(n+': '+det+'. '+dinero(t)+'. ¿Confirmo el encargo?',()=>guardarBorradorVoz(true),m=>{for(const [p,c] of m)D.q[p.id]=r((+D.q[p.id]||0)+c);render();guardaBorrador();guardarBorradorVoz()});
   acc.pedido({});const nueva=S.ventas.at(-1);vz.ultimo={id:nueva.id,t:Date.now()};vz.deshacer=()=>{acc.anular({id:nueva.id});vz.ultimo=null;return 'Borré el encargo de '+nueva.cli+'.'};render();guardaBorrador();vz.cliente=n;
   algoMas(nueva,'Listo. '+n+': '+det+'. '+dinero(t)+'. ');
 }
@@ -1044,7 +1063,7 @@ vistas.Jornada=()=>respaldoBase()+`<div class="c"><h2>🎤 Asistente de voz</h2>
     ['⌨️','¿No quiere hablar?',['No es obligatorio usar la voz: <b>todo se puede hacer escribiendo y tocando</b>.','Toque el cuadro, escriba con el teclado y use los botones <b>+</b> y <b>−</b>.','El <b>🎤</b> es solo una ayuda para ir más rápido.']],
     ['🗂️','Las demás pestañas',['Deslice los botones de las pestañas para verlas todas.','<b>👥 Clientes</b>: nombres guardados. <b>🔴 Fiados</b>: quién debe.','<b>📒 Todo</b>: todos los encargos. <b>🧺 Bandejas</b>: pan que salió y sobró.','<b>💸 Gastos</b>: en qué se gastó. <b>🏷️ Precios</b>: cambiar precios.','<b>🤝 Reparto</b>: cuánto le toca a cada una.']],
     ['💵','Cobrar',['En el encargo toque el botón de pago, o diga <b>“Cobra a Josué, paga con 500”</b>.','La app le dice el vuelto. Confirme con <b>sí</b>.','Si no paga, quede como <b>fiado</b>.']],
-    ['📊','El Excel',['Vaya a la pestaña <b>📅 Respaldo</b> y toque <b>⬇️ Descargar Excel</b>. También puede decir <b>“Exporta el Excel”</b>.','Se guarda en la carpeta <b>Descargas</b> del celular. Necesita internet.','Es <b>una sola hoja</b> con: resumen, clientes de cada quien, total de panes, gastos, reparto y pagos.']],
+    ['📊','El Excel',['Vaya a la pestaña <b>📅 Respaldo</b> y toque <b>⬇️ Descargar Excel</b>. También puede decir <b>“Exporta el Excel”</b>.','Se guarda en la carpeta <b>Descargas</b> del celular. Necesita internet.','Es <b>una sola hoja</b>, solo de la actividad abierta, con: resumen, clientes de cada quien, total de panes, gastos, reparto y pagos.']],
     ['💬','Chat y datos',['Toque <b>💬</b> para escribirse con la otra persona.','Los dos celulares deben abrir <b>el mismo enlace</b>, con internet.','No borre los datos del navegador sin tener guardado su enlace.']]
   ];
   const g=document.getElementById('guia'),caja=g.firstElementChild;let n=0;
