@@ -152,7 +152,7 @@ function vistaClientes(){const l=listaCli();
 <div class="c"><h2>👥 Mis clientes (${l.length})</h2>${l.map(c=>`<div class="r"><span><b>${esc(c.n)}</b><br><small>${esc([c.s!=null?'Cliente de '+so()[c.s]:'',c.tel||''].filter(Boolean).join(' · '))}</small></span><span><button class="p" data-a="cliPedido" data-id="${esc(c.id)}">📝 Encargo</button> <button data-a="cliEdita" data-id="${esc(c.id)}">✏️</button> <button class="x" data-a="cliQuita" data-id="${esc(c.id)}">Quitar</button></span></div>`).join('')||'<p>Todavía no hay clientes.</p>'}</div>`}
 function claveCli(n){return String(n).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 /* todo cliente con encargo queda en la lista, aunque luego se borre la actividad */
-function recordar(){const l=S.clientes||=[],hay=new Map(l.map(c=>[claveCli(c.n),c]));S.ventas.forEach(v=>{const k=claveCli(v.cli);if(!k)return;let c=hay.get(k);
+function recordar(){const l=S.clientes||=[],hay=new Map(l.map(c=>[claveCli(c.n),c]));S.ventas.forEach(v=>{const k=claveCli(v.cli);if(!k||v.rapida)return;let c=hay.get(k);
 if(!c){c={id:'c:'+k,n:v.cli.trim(),tel:'',s:null};const viejo=l.find(x=>x.id===c.id);if(viejo)c.id+='#'+l.length;l.push(c);hay.set(k,c)}
 if(c.s==null&&v.s!=null)c.s=v.s;if(!c.tel&&v.tel)c.tel=v.tel})}
 function save(){if(bloq)return msg('No se pudo leer lo guardado: nada se sobrescribe. Importe un respaldo.');recordar();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg('No se pudo guardar en este navegador. Exporte un respaldo ya.')}}
@@ -169,7 +169,7 @@ const lista=v=>v.items.map(i=>`${q(i.cant)} ${i.u} ${esc(i.n)}${i.mod?' <span cl
 function tabla(l){return `<div class="tw"><table class="t"><tr><th>Cliente</th><th>Pedido</th><th>Total</th><th>Pagó</th><th>Debe</th><th>Estado</th></tr>${l.map(v=>{const id=esc(v.id),k='o:'+v.id,pend=!ok(v),d=saldo(v),a=r(total(v)-d),b=(t,c='')=>`<button ${c} data-a="cobrar" data-id="${id}">${t}</button> `;
 const tel=String(v.tel||'').replace(/\D/g,''),txt=`🍞 *Panadería*\nCliente: ${v.cli}\n${v.items.map(i=>`• ${q(i.cant)} ${i.u} ${i.n}: ${L(i.cant*i.precio)}`).join('\n')}\n*Total: ${L(total(v))}*\n${d>0?'Debe: '+L(d):'Pagado ✅'}\n¡Gracias por su compra!`;
 const wa=`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${tel.length===8?'504'+tel:tel}?text=${encodeURIComponent(txt)}">📲 Enviar recibo</a>`;
-return `<tr><td data-l="Cliente"><b>${esc(v.cli)}</b><br><small>${esc(v.tel)} ${esc(v.nota)}</small><br>${v.s==null?botonesS('asignar',v.id):`<span class="soc s${v.s}">${esc(so()[v.s])}</span>`}</td><td data-l="Pedido">${lista(v)}</td><td data-l="Total"><b>${L(total(v))}</b></td><td data-l="Pagó">${L(a)}</td><td data-l="Debe"><b class="${d>0?'x':''}">${L(d)}</b></td><td data-l="Estado"><span class="tag">${pend?(a>0?'Por entregar, con abono':'Por entregar'):d>0?(a>0?'Entregado, pagó una parte':'Fiado'):'Entregado y pagado'}</span><br>${wa}<br>
+return `<tr><td data-l="Cliente"><b>${esc(v.cli)}</b><br><small>${esc(v.tel)} ${esc(v.nota)}</small><br>${v.s==null?botonesS('asignar',v.id):`<span class="soc s${v.s}">${esc(so()[v.s])}</span>`}</td><td data-l="Pedido">${lista(v)}</td><td data-l="Total"><b>${L(total(v))}</b></td><td data-l="Pagó">${L(a)}</td><td data-l="Debe"><b class="${d>0?'x':''}">${L(d)}</b></td><td data-l="Estado"><span class="tag">${pend?(a>0?'Por entregar, con abono':'Por entregar'):d>0?(a>0?'Entregado, pagó una parte':'Fiado'):'Entregado y pagado'}</span><br><button data-a="recibo" data-id="${id}">🧾 Comprobante</button><br>
 <button data-a="editar" data-id="${id}">✏️ Editar</button> ${abierta()&&d>0?`<button class="b-pag" data-a="cobrar" data-m="todo" data-id="${id}">✅ Pagado</button> <button class="b-par" data-a="cobrar" data-m="parte" data-id="${id}">🪙 Pagó una parte</button> `:''}${abierta()&&pend?`<button class="b-fia" data-a="fiar" data-id="${id}">📝 Fiado</button> <button class="x" data-a="anular" data-id="${id}">Borrar</button>`:''}
 ${cobrar===v.id&&d>0?`<div class="cobro">${modo==='parte'?inp('¿Cuánto pagó? (debe '+L(d)+')',`data-pk="${esc(k)}" data-f="abono"`,cj(k).abono,'number'):''}${caja(k,cj(k))}<button class="${modo==='parte'?'b-par':'b-pag'}" data-a="pagar" data-id="${id}">${modo==='parte'?'Guardar parte, lo demás queda fiado':'Confirmar pago de '+L(d)}</button></div>`:''}${editando===v.id?editorHTML(v):''}</td></tr>`}).join('')}</table></div>`}
 function inv(p){const j=J(),x=j.inv[p.id]||{},vend=sum(S.ventas.filter(v=>v.j===sel&&ok(v)).flatMap(v=>v.items).filter(i=>i.pid===p.id),i=>i.cant),sob=x.sob===undefined||x.sob===''?null:+x.sob,sal=+x.ini||0;
@@ -182,7 +182,7 @@ function caja(k,o){return `<div class="f"><label>Método<select data-pk="${esc(k
 <div class="f">${[20,50,100,200,500].map(b=>`<button data-a="bill" data-k="${esc(k)}" data-b="${b}">+L ${b}</button>`).join('')}<button data-a="bill" data-k="${esc(k)}" data-b="0">Borrar</button></div></details><div class="v" data-vu="${esc(k)}"></div>`}
 const cj=k=>(pay[k]??={abono:'',met:'Efectivo',con:''});
 const deuda=k=>sum(hasta().filter(v=>v.cli.toLowerCase()===k),saldo);
-const monto=k=>{if(k==='new'){const a=cj(k).abono;return a>''?r(a):D.mod==='contado'&&D.ent?totD():0}const a=cj(k).abono;if(!k.startsWith('o:'))return r(a);const v=S.ventas.find(v=>'o:'+v.id===k);return a>''?r(a):v?saldo(v):0};
+const monto=k=>{if(k==='rq')return rqTot();if(k==='new'){const a=cj(k).abono;return a>''?r(a):D.mod==='contado'&&D.ent?totD():0}const a=cj(k).abono;if(!k.startsWith('o:'))return r(a);const v=S.ventas.find(v=>'o:'+v.id===k);return a>''?r(a):v?saldo(v):0};
 function vueltos(){document.querySelectorAll('[data-vu]').forEach(e=>{const k=e.dataset.vu,o=cj(k),m=monto(k),d=r(o.con-m);
 e.textContent=o.met==='Transferencia'?'Transferencia: '+L(m):o.con===''?'Cobra hoy '+L(m):d<0?'Falta '+L(-d):'Vuelto a dar '+L(d)})}
 const estado=v=>!ok(v)?'Por entregar':v.mod==='contado'?'Pagado':saldo(v)>0?'Fiado con saldo':'Liquidada';
@@ -209,12 +209,54 @@ return `<div class="soc-c s${i}"><h3>${esc(n)}</h3><div>Vendió <b>${L(v)}</b></
 so().map((n,i)=>{const c={};S.ventas.filter(v=>v.j===sel&&v.s===i).forEach(v=>{const o=c[v.cli.toLowerCase()]??={n:v.cli,t:0,d:0,q:[]};o.t+=total(v);o.d+=saldo(v);o.q.push(...v.items.map(p=>q(p.cant)+' '+p.n))});
 return `<div class="c"><h3 class="tit s${i}">Clientes de ${esc(n)}</h3><div class="tw"><table class="t"><tr><th>Cliente</th><th>Pidió</th><th>Total</th><th>Debe</th></tr>${Object.values(c).map(o=>`<tr><td data-l="Cliente"><b>${esc(o.n)}</b></td><td data-l="Pidió">${esc(o.q.join(', '))}</td><td data-l="Total">${L(r(o.t))}</td><td data-l="Debe"><b class="${o.d>0?'x':''}">${L(r(o.d))}</b></td></tr>`).join('')}</table></div></div>`}).join('')+
 `<div class="c"><h3>Nombres</h3><div class="f">${so().map((n,i)=>inp('Persona '+(i+1),`data-nom="${i}"`,n)).join('')}</div></div>`}
+/* ===== VENTA RÁPIDA ===== */
+let rq={},rqS;
+const rqItems=()=>S.piezas.filter(p=>!p.off&&rq[p.id]>0).map(p=>({pid:p.id,n:p.n,u:p.u,cant:rq[p.id],precio:p.p,mod:false}));
+const rqTot=()=>sum(rqItems(),i=>r(i.cant*i.precio));
+function rapidaHTML(){const t=rqTot(),ult=S.ventas.findLast(v=>v.rapida&&v.j===sel);
+return `<div class="c"><h2>⚡ Venta rápida</h2><p><b>¿Quién vende?</b></p><div class="duo">${botonesS('rqQuien','',rqS)}</div>
+<div class="f">${S.piezas.filter(p=>!p.off).map(p=>`<button data-a="rqMas" data-p="${esc(p.id)}">${esc(p.n)} · ${L(p.p)}${rq[p.id]?' <b>× '+rq[p.id]+'</b>':''}</button>`).join('')}</div>
+${t>0?`<div class="v">Total ${L(t)}</div>${caja('rq',cj('rq'))}<button class="p" style="width:100%" data-a="rqCobrar">✅ Cobrar ${L(t)}</button> <button data-a="rqLimpiar">Limpiar</button>`:''}
+${ult?`<p><small>Última: ${esc(ult.items.map(i=>q(i.cant)+' '+i.n).join(', '))} = ${L(total(ult))}</small> <button data-a="rqDeshacer">↩️ Deshacer</button></p>`:''}</div>`}
+/* ===== COMPROBANTE CON LOGO ===== */
+const logoImg=new Image();
+(()=>{const g=document.querySelector('header svg.logo');if(!g)return;const c=g.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.removeAttribute('class');c.setAttribute('width',288);c.setAttribute('height',186);logoImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))})();
+function dibujaRecibo(d){
+  const W=720,alto=685+d.items.length*52,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=alto;
+  const txt=(t,px,py,tam,color,al='left',neg=true,max)=>{x.font=(neg?'bold ':'')+tam+'px system-ui,sans-serif';x.fillStyle=color;x.textAlign=al;x.fillText(t,px,py,max)};
+  const linea=py=>{x.strokeStyle='#d9b98a';x.lineWidth=2;x.setLineDash([8,8]);x.beginPath();x.moveTo(50,py);x.lineTo(W-50,py);x.stroke();x.setLineDash([])};
+  x.fillStyle='#fffaf1';x.fillRect(0,0,W,alto);x.fillStyle='#3a2412';x.fillRect(0,0,W,250);
+  if(logoImg.complete&&logoImg.naturalWidth)x.drawImage(logoImg,W/2-108,16,216,140);else txt('🥖',W/2,120,90,'#f6c35b','center');
+  txt('PANADERÍA',W/2,200,46,'#f6c35b','center');txt('Pan calientito, recién horneado',W/2,232,22,'#fff3df','center',false);
+  txt('COMPROBANTE',50,300,28,'#8a4310');txt(d.fecha,W-50,300,22,'#6b5844','right',false);
+  txt('Cliente: '+d.cli,50,345,28,'#2e1a08','left',true,620);linea(375);
+  let y=420;d.items.forEach(i=>{txt(i[0],50,y,26,'#2e1a08','left',false,440);txt(i[1],W-50,y,26,'#2e1a08','right');y+=52});
+  linea(y-20);y+=28;txt('Total',50,y,32,'#2e1a08');txt(d.total,W-50,y,32,'#2e1a08','right');y+=48;
+  txt('Pagado',50,y,28,'#2e6b34');txt(d.pagado,W-50,y,28,'#2e6b34','right');y+=28;
+  x.fillStyle=d.debe?'#fde2e0':'#dcefd9';x.fillRect(50,y,620,64);
+  txt(d.debe?'Queda debiendo '+d.debe:'✔ PAGADO COMPLETO',W/2,y+43,30,d.debe?'#b3261e':'#2e6b34','center');
+  txt('¡Gracias por su compra!',W/2,y+125,28,'#8a4310','center');
+  return c}
+function verRecibo(v){
+  const debe=saldo(v),c=dibujaRecibo({cli:v.cli,fecha:fl(hoy()),total:L(total(v)),pagado:L(r(total(v)-debe)),debe:debe>0?L(debe):'',
+    items:v.items.map(i=>[q(i.cant)+' '+(i.u==='u'?'':i.u+' ')+i.n,L(r(i.cant*i.precio))])});
+  c.toBlob(b=>{const url=URL.createObjectURL(b),file=new File([b],'comprobante.png',{type:'image/png'}),m=document.createElement('div');
+    m.style.cssText='position:fixed;inset:0;z-index:99;background:#000d;overflow:auto;padding:16px;text-align:center';
+    m.innerHTML='<img alt="Comprobante" style="max-width:min(100%,380px);border-radius:12px"><div style="margin-top:10px"><button class="p">📲 Enviar o guardar</button> <button>Cerrar</button></div>';
+    m.querySelector('img').src=url;const [env,cerrar]=m.querySelectorAll('button');
+    const bajarlo=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove()};
+    env.onclick=()=>navigator.canShare?.({files:[file]})?navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')bajarlo()}):bajarlo();
+    cerrar.onclick=()=>{m.remove();URL.revokeObjectURL(url)};document.body.appendChild(m)})}
+function textoAviso(){const j=J(),l=S.ventas.filter(v=>v.j===sel),V=sum(l,total),D2=sum(l,saldo),g=[...(j.gastos||[]),...(j.fijos||[]).filter(x=>x.m>0)],deben=l.filter(v=>saldo(v)>0);
+return ['🥖 *Panadería · '+j.n+'*','Vendido: '+L(V),'Cobrado: '+L(r(V-D2)),'Falta por cobrar: '+L(D2),'','💸 *Gastos: '+L(sum(g,x=>x.m))+'*',...g.map(x=>'• '+x.n+': '+L(x.m)),'','🔴 *Deben ('+deben.length+')*',...deben.map(v=>'• '+v.cli+': '+L(saldo(v)))].join('\n')}
+const quienUsa=()=>{try{return JSON.parse(localStorage.getItem('pan_yo'))||''}catch(e){return ''}};
+const laOtra=()=>so().find(n=>n!==quienUsa())||so()[0];
 const vistas={
 Reparto:reparto,
 Clientes:vistaClientes,
 Ventas(){const l=S.ventas.filter(v=>v.j===sel),pend=l.filter(v=>!ok(v)),ent=l.filter(ok).reverse();
 const falta={};pend.flatMap(v=>v.items).forEach(i=>{const k=i.n+' ('+(i.u)+')';falta[k]=r((falta[k]||0)+i.cant)});
-return (abierta()?`<div class="c"><h2>Anotar encargo</h2>${elegirHTML()}<div class="f">${inp('Nombre del cliente','data-d="cli"',D.cli)}${inp('Teléfono (opcional)','data-d="tel"',D.tel,'tel')}${inp('Nota o dirección','data-d="nota"',D.nota)}</div>
+return `<div class="c"><button class="p" style="width:100%" data-a="avisar">📲 Avisar a ${esc(laOtra())}</button></div>`+(abierta()?rapidaHTML()+`<div class="c"><h2>Anotar encargo</h2>${elegirHTML()}<div class="f">${inp('Nombre del cliente','data-d="cli"',D.cli)}${inp('Teléfono (opcional)','data-d="tel"',D.tel,'tel')}${inp('Nota o dirección','data-d="nota"',D.nota)}</div>
 <p><b>¿De quién es el cliente?</b></p><div class="duo">${botonesS('quien','',D.s)}</div>
 <div class="prods">${S.piezas.filter(p=>!p.off).map(tarjeta).join('')}</div>
 <div class="v">Total a pagar <span id="tot">${L(totD())}</span></div><button class="p" style="width:100%" data-a="pedido">Guardar encargo</button></div>`:'')+
@@ -257,6 +299,16 @@ const vuelto=o.met==='Efectivo'&&o.con!==''?r(o.con-m):0;
 for(const v of hasta().filter(v=>v.cli.toLowerCase()===k)){const x=Math.min(m,saldo(v));if(x>0){S.pagos.push({id:uid(),v:v.id,j:sel,f:o.f||now(),m:x,met:o.met});m=r(m-x)}}
 delete pay[k];save();render();msg('Abono guardado. Vuelto '+L(vuelto))}
 const acc={
+avisar:()=>{window.open('https://wa.me/?text='+encodeURIComponent(textoAviso()),'_blank');return false},
+recibo:d=>{verRecibo(S.ventas.find(v=>v.id===d.id));return false},
+rqQuien:d=>{rqS=+d.s},
+rqMas:d=>{rq[d.p]=(rq[d.p]||0)+1},
+rqLimpiar:()=>{rq={};delete pay.rq},
+rqCobrar:()=>{const it=rqItems(),t=rqTot(),o=cj('rq');if(!it.length)return;if(rqS==null)return msg('Toque quién vende: '+so().join(' o ')+'.');
+if(o.met!=='Transferencia'&&o.con!==''&&+o.con<t)return msg('“Paga con” no alcanza.');
+const id=uid(),vu=o.met!=='Transferencia'&&o.con!==''?r(o.con-t):0;S.ventas.push({id,j:sel,cli:'Venta rápida',s:rqS,tel:'',nota:'',f:now(),mod:'contado',ent:true,rapida:true,items:it});
+S.pagos.push({id:uid(),v:id,j:sel,f:now(),m:t,met:o.met});rq={};delete pay.rq;save();msg('¡Vendido! Vuelto '+L(vu))},
+rqDeshacer:()=>{const v=S.ventas.findLast(v=>v.rapida&&v.j===sel);if(!v)return;S.ventas=S.ventas.filter(x=>x!==v);S.pagos=S.pagos.filter(p=>p.v!==v.id);save();msg('Venta deshecha.')},
 quien:d=>{D.s=+d.s},
 asignar:d=>{S.ventas.find(v=>v.id===d.id).s=+d.s;save()},
 tab:d=>{tab=d.t},
@@ -593,7 +645,7 @@ const mayus=s=>s.replace(/(^|\s)\S/g,c=>c.toUpperCase());
 /* clientes ya anotados que se mencionan en la frase */
 function mencionados(x){
   const frase=' '+x.k.join(' ')+' ',todos=new Map();
-  (S.clientes||[]).forEach(c=>c.off||todos.set(plano(c.n),c.n));S.ventas.forEach(v=>todos.set(plano(v.cli.trim()),v.cli.trim()));
+  (S.clientes||[]).forEach(c=>c.off||todos.set(plano(c.n),c.n));S.ventas.forEach(v=>v.rapida||todos.set(plano(v.cli.trim()),v.cli.trim()));
   const l=[...todos.values()].map(n=>({n,w:n.split(/\s+/).map(son)}));
   const completos=l.filter(c=>frase.includes(' '+c.w.join(' ')+' ')).sort((a,b)=>b.w.length-a.w.length);
   if(completos.length){const max=completos[0].w.length;return completos.filter(c=>c.w.length===max).map(c=>c.n)}
@@ -990,7 +1042,7 @@ vistas.Jornada=()=>respaldoBase()+`<div class="c"><h2>🎤 Asistente de voz</h2>
   const RAPIDOS=['🚚 Ya salí a repartir','✅ Ya entregué','💵 Ya cobré','🍞 ¿Cuánto pan falta?','🔥 Ya está el pan','📝 Hay un encargo nuevo','📞 Llámeme','👍 Está bien','🙏 Gracias'];
   const EMOJIS='😀 😂 🤣 😊 😍 😘 😎 🤔 😅 😢 😭 😡 😴 🥰 🙄 😹 👍 👎 👏 🙏 👌 💪 🤝 👋 ❤️ 💛 🔥 🎉 ✨ ⭐ ✅ ❌ ⚠️ ❓ 💵 💰 📝 📞 🚚 🛵 🏠 ⏰ 🍞 🥖 🥐 🍩 🧀 🥥 🍰 ☕'.split(' ');
   const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},pon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-  const el=id=>document.getElementById(id),panel=el('chat'),caja=el('chmsg'),txt=el('chtxt'),btn=el('chatbtn');
+  window.soyChat=soy;const el=id=>document.getElementById(id),panel=el('chat'),caja=el('chmsg'),txt=el('chtxt'),btn=el('chatbtn');
   let yo=lee('pan_yo',''),mensajes=lee('pan_chat',[]),cola=lee('pan_chat_cola',[]),leido=lee('pan_chat_leido',0),ref=null,conectado=false,primera=true;
   const todos=()=>{const m=new Map(mensajes.map(x=>[x.id,x]));cola.forEach(x=>m.set(x.id,x));return[...m.values()].sort((a,b)=>a.t-b.t)};
   const soloEmoji=t=>t.length<=8&&/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(t);
@@ -1078,5 +1130,14 @@ vistas.Jornada=()=>respaldoBase()+`<div class="c"><h2>🎤 Asistente de voz</h2>
   /* sale después de la animación de bienvenida */
   if(!visto)setTimeout(()=>{pintar();g.hidden=false},3200);
 })();
+</script>
+<script>
+/* ===== ¿QUIÉN ESTÁ USANDO? ===== */
+(()=>{const m=document.createElement('div');
+m.style.cssText='position:fixed;inset:0;z-index:998;display:flex;background:#3a2412;padding:20px';
+m.innerHTML='<div style="margin:auto;width:min(100%,340px);display:grid;gap:14px;text-align:center"><h2 style="color:#f6c35b">¿Quién está usando la app?</h2>'+so().map((n,i)=>'<button type="button" class="soc s'+i+'" data-i="'+i+'" style="font-size:1.4rem;padding:18px">👩 '+esc(n)+'</button>').join('')+'</div>';
+m.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const n=so()[+b.dataset.i];
+try{localStorage.setItem('pan_yo',JSON.stringify(n))}catch(x){}window.soyChat?.(n);m.remove();render()};
+document.body.appendChild(m)})();
 </script>
 </body></html>
